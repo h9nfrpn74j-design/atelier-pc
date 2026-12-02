@@ -1,0 +1,11 @@
+# Index agentmem
+- decisions · Parcours en 4 étapes · ui, navigation
+- decisions · Feu de faisabilité · plu, feu
+- decisions · Sauvegarde avant modification automatique · données, ux
+- api-specs · Services géographiques utilisés · ign, cadastre, gpu
+- quirks · Points d'adresse sur la voirie · géocodage
+- quirks · Hauteur des annexes dans le PLUi · plu
+- preferences · Préférences de l'utilisateur · utilisateur
+- howto · Tester une vraie adresse sans toucher aux dossiers · test
+- howto · Rétablir des dimensions chez l'utilisateur · support
+- session · 2026-11-27 · Feu PLU et refonte de l'interface
