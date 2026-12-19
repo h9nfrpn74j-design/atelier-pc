@@ -91,3 +91,4 @@
 - Banc : `scratchpad/t/synth.js` (photo de synthèse ortho+BD TOPO, pose connue) + `t/exif.py` + `t/calui.js` (simule l'utilisateur). Résultats : synth1 12,9→7,1 %, synth2 31,5→4,2 %, sans GPS 13,7→4,4 % (erreur max en % largeur image). Avec données parfaites : 0,3 %.
 - Piège : `.i3d-stage svg{width:100%}` étire tout SVG du stage → spécificité `.i3d-stage .cal-top svg`.
 - Hors ligne / pas de maisons → toast + calage à la main. L'AR (`src:'ar'`) ne passe pas par calStart.
+- Retour réel (photo AR prise de l'intérieur, à travers une vitre) : pose fausse (GPS/boussole perturbés) + maison découpée en bandes par les sapins DERRIÈRE. Corrigé v31 : `fgAuto` écrête les pics de végétation étroits (< 25 % largeur) à la hauteur médiane de la haie ; HUD AR signale GPS > 25 m / `webkitCompassAccuracy` > 20 ; bouton résultat « 🎯 Mal placé ? Corriger » → i3d + `calStart`.

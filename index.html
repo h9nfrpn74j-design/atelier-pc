@@ -1424,7 +1424,7 @@ aside .grid2>*,aside .grid3>*{min-width:0}
   <div class="ar-err" id="arErr" hidden></div><div class="ar-step" id="arStep" aria-live="polite"></div>
   <div class="cam-bar"><button type="button" id="arCancel">Annuler</button><button class="cam-shut" type="button" id="arShot" aria-label="Prendre la photo"></button><label class="cam-gal">Galerie<input type="file" accept="image/*,.heic,.heif" id="arFile" hidden></label></div></div>
   <div class="ar-res" id="arRes" hidden><div class="ar-pic"><img id="arImg" alt="Insertion du projet dans la photo"><div class="ar-wait" id="arWait"><span class="ar-spin"></span><b id="arWaitT">Calcul du rendu réaliste…</b></div></div>
-  <div class="ar-resbar"><p>Voici votre projet dans la photo. Il suivra toute seule les modifications du projet.</p><button class="btn primary" type="button" id="arKeep">✓ Garder cette insertion</button><button class="btn" type="button" id="arRedo">Reprendre la photo</button><button class="btn" type="button" id="arFine">Retoucher</button></div></div>
+  <div class="ar-resbar"><p>Voici votre projet dans la photo. Il suivra toute seule les modifications du projet.</p><button class="btn primary" type="button" id="arKeep">✓ Garder cette insertion</button><button class="btn" type="button" id="arRedo">Reprendre la photo</button><button class="btn" type="button" id="arFine">🎯 Mal placé ? Corriger</button></div></div>
 </div>
 <div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-labelledby="camTitle">
   <video id="camV" playsinline muted autoplay></video>
@@ -5406,7 +5406,7 @@ function oriHandle(e,abs){if(e.beta==null)return;const a=(e.alpha||0)*D2R,b=e.be
   const vE=-ca*sg-sa*sb*cg,vN=-sa*sg+ca*sb*cg,vU=-cb*cg;ORI.p=Math.asin(clamp(vU,-1,1))/D2R;
   const so=((screen.orientation&&screen.orientation.angle)??window.orientation??0)*D2R;const xz=-cb*sg,yz=sb;
   ORI.r=Math.atan2(Math.cos(so)*xz-Math.sin(so)*yz,Math.sin(so)*xz+Math.cos(so)*yz)/D2R;
-  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading)){ORI.h=nAng(e.webkitCompassHeading);ORI.src='ios'}
+  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading)){ORI.h=nAng(e.webkitCompassHeading);ORI.src='ios';ORI.acc=e.webkitCompassAccuracy}
   else{const hh=Math.hypot(vE,vN)>0.5?nAng(Math.atan2(vE,vN)/D2R):nAng(Math.atan2(-sa*cb,ca*cb)/D2R);if(abs||e.absolute===true){ORI.h=hh;ORI.src='abs'}else ORI.hr=hh}
   ORI.t=Date.now()}
 async function startOrientation(){if(ORI.on)return true;const DOE=window.DeviceOrientationEvent;if(!DOE)return false;
@@ -5516,7 +5516,7 @@ function arTick(){const t=arTarget();const s=AR.s;if(!s)AR.s=t;else{const k=0.22
 function arHud(force){if($('#ar').hidden)return;const s=AR.s;const g=GPS.last;const gp=$('#arGps'),hd=$('#arHead'),ds=$('#arDist'),st=$('#arStep');
   if(AR.sim)gp.textContent=AR.pos?'Hors du terrain : vue simulée':'Position : vue simulée';else gp.textContent=g?`Position ± ${Math.round(AR.acc??g.acc)} m`:'Position : recherche…';
   gp.className=AR.sim?'warn':g&&(AR.acc??g.acc)<=12?'ok':'warn';
-  const hasC=ORI.h!=null&&!AR.sim;hd.textContent=hasC?'Boussole ✓':ORI.hr!=null||ORI.t?'Sans boussole':'Sans capteurs';hd.className=hasC?'ok':'warn';
+  const hasC=ORI.h!=null&&!AR.sim;const badC=hasC&&(ORI.acc<0||ORI.acc>20);hd.textContent=badC?'Boussole imprécise':hasC?'Boussole ✓':ORI.hr!=null||ORI.t?'Sans boussole':'Sans capteurs';hd.className=hasC&&!badC?'ok':'warn';
   let msg='',sub='';
   if(AR.camErr){msg=AR.camErr}
   else if(s){const c=i3dCenter();const d=Math.hypot(c[0]-s.cw[0],c[1]-s.cw[1]);ds.textContent=`Projet à ${fmt(d,0)} m`;ds.className='';
@@ -5528,6 +5528,8 @@ function arHud(force){if($('#ar').hidden)return;const s=AR.s;const g=GPS.last;co
     else if(el<-vf-3)msg='Baissez un peu le téléphone ↓';else if(el>vf+3)msg='Levez un peu le téléphone ↑';
     else if(!AR.far&&d<6)msg='Reculez de quelques pas pour voir tout le projet';
     else if(AR.far&&d<25)msg='Pour la vue lointaine, reculez à 30 m ou plus';
+    else if(!AR.touched&&!AR.sim&&g&&(AR.acc??g.acc)>25){msg='Position imprécise : êtes-vous à l\'intérieur ?';sub='Sortez dehors pour viser (le GPS et la boussole se trompent derrière une vitre). Sinon, vous pourrez corriger après la photo.'}
+    else if(!AR.touched&&badC){msg='Boussole perturbée';sub='Éloignez-vous des voitures, grilles et fenêtres, et faites un grand 8 avec le téléphone. Sinon, vous pourrez corriger après la photo.'}
     else if(!AR.touched){msg=boundary().E.length?'Les traits jaunes doivent tomber sur les limites du terrain':'Visez l\'emplacement du projet';sub='Si ce n\'est pas le cas, faites glisser la maison du doigt. Pincez pour la rapprocher ou l\'éloigner.'}
     else{msg='Bien placé ? Appuyez sur le bouton rond';sub='Tenez le téléphone immobile une seconde.'}
     if(AR.sim&&!AR.touched&&!msg.startsWith('Le')&&!msg.startsWith('←'))sub=(AR.pos?`Vous êtes à ${AR.away>=1000?fmt(AR.away/1000,1)+' km':fmt(AR.away,0)+' m'} du terrain. `:'')+'La visée se fait sur place, dans la rue, face au terrain.'}
@@ -5550,7 +5552,7 @@ async function arShoot(){if(AR.phase!=='live')return;const v=$('#arV');if(!v.vid
 function arKeep(){const wiz=!$('#wiz').hidden;arClose(true);if(!wiz){if(isMobile())setView('sheets');goTab('pcmi6')}
   toast('Insertion ajoutée au dossier. Elle suivra toute seule les modifications du projet.',5000)}
 function arRedo(){AR.phase='live';$('#arRes').hidden=true;$('#arLive').hidden=false;AR.key='';arCamStart();arScene().then(()=>{if(AR.phase==='live'&&!AR.raf)arLoop()});arHud(true)}
-function arFine(){const k=AR.k;arClose(true);if(!$('#wiz').hidden)wzClose();i3dOpen(k)}
+function arFine(){const k=AR.k;arClose(true);i3dOpen(k);I3.k=k;setTimeout(()=>{if(i3dShot()&&!I3.cal)calStart()},150)}
 $('#arX').onclick=$('#arCancel').onclick=()=>arClose(false);
 $('#arShot').onclick=arShoot;$('#arKeep').onclick=arKeep;$('#arRedo').onclick=arRedo;$('#arFine').onclick=arFine;
 $('#arGhost').onclick=()=>arGhostSet(!AR.ghost);$('#arReset').onclick=arReset;
@@ -5671,6 +5673,8 @@ function fgAuto(A,sh){const W=A.W,H=A.H;const hull=shotSilhouette(sh);if(!hull)r
     let y=yb,gap=0,yt=yb;while(y>Math.max(0,top[x]-2)){if(veg(y*W+x)){gap=0;yt=y}else if(++gap>3)break;y--}hgt[x]=yb-yt}
   // lissage horizontal (médiane) et suppression des colonnes isolées
   const hs=new Float32Array(W);for(let x=xa;x<=xb;x++){const win=[];for(let k=-4;k<=4;k++){const X=x+k;if(X>=xa&&X<=xb)win.push(hgt[X])}win.sort((a,b)=>a-b);hs[x]=win[win.length>>1]}
+  {const vals=[];for(let x=xa;x<=xb;x++)if(hs[x]>=3)vals.push(hs[x]);if(vals.length){vals.sort((a,b)=>a-b);const cap=vals[vals.length>>1]*1.35+4,wide=Math.max(12,(xb-xa+1)*0.25);
+    for(let x=xa;x<=xb;){if(hs[x]<=cap){x++;continue}let e=x;while(e<=xb&&hs[e]>cap)e++;if(e-x<wide)for(let k=x;k<e;k++)hs[k]=cap;x=e}}}
   let cols=0;for(let x=xa;x<=xb;x++){if(hs[x]<3)continue;cols++;const yb=Math.min(H-1,Math.round(bot[x])+4);const yt=Math.round(bot[x]-Math.min(hs[x],hgt[x]+2));for(let y=Math.max(0,yt);y<=yb;y++){const i=y*W+x;if(y>bot[x]-2||veg(i)||A.T[i]>2)m[i]=1}}
   const share=cols/(xb-xa+1);if(share<0.04)return{m:null,why:'Aucun premier plan détecté devant la construction.'};
   return{m:fgClose(A,m,2),share}}
