@@ -38,6 +38,11 @@
 - [2026-11-27] Ne jamais présenter un feu vert comme une autorisation
   À faire à la place : rappeler le certificat d'urbanisme opérationnel.
 
+- [2026-12-19] Géorisques ne dit pas « moyen / fort » pour les argiles mais « modéré / important »
+  À faire à la place : tester les libellés réels de l'API (essai sur Bassillac AE 72) avant d'écrire une regex de niveau.
+- [2026-12-19] Le choix PC / DP ne doit pas dépendre du seul mode Guidé
+  À faire à la place : appeler `autoForm()` (ou `autoFormSoon()`) partout où la surface change : modèles, dimensions, nature.
+
 ## Directives de l'utilisateur
 - [2026-11-27] Terminer chaque réponse par le lien du dossier
   À faire à la place : dernière ligne « 🔗 Ton dossier : https://h9nfrpn74j-design.github.io/atelier-pc/ ».

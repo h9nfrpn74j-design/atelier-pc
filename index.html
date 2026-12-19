@@ -3779,9 +3779,14 @@ const TPL={garage:{t:'Garage 1 voiture',s:'6 × 3,5 m',p:{nature:'annexe',usage:
   abri:{t:'Abri de jardin',s:'3 × 2,5 m',p:{nature:'annexe',usage:'abri',L:3,W:2.5,niveaux:1,hEtage:2.1,combles:false,toit:'mono',pente:15,ouvL:0}},
   ext:{t:'Extension 20 m²',s:'5 × 4 m',p:{nature:'extension',L:5,W:4,niveaux:1,hEtage:2.6,combles:false,toit:'mono',pente:15,ouvL:0}},
   maison:{t:'Maison plain-pied',s:'12 × 8,5 m',p:{nature:'maison',L:12,W:8.5,niveaux:1,hEtage:2.6,combles:false,toit:'2pans',pente:35,ouvL:0}}};
-function tplApply(k){const T=TPL[k];if(!T)return;bakTake('modèle « '+T.t+' »');Object.assign(S.projet,JSON.parse(JSON.stringify(T.p)));S.projet.hPlancher=0.2;S.projet.sdpManuel=null;
-  const n=feuMax(true);fillInputs();schedule();toastAct(`Modèle « ${T.t} » appliqué${n?', ajusté aux limites du PLU':''}. Placez-le sur le plan de masse.`,'Annuler',bakRestore)}
+function tplApply(k){const T=TPL[k];if(!T)return;bakTake('modèle « '+T.t+' »');Object.assign(S.projet,JSON.parse(JSON.stringify(T.p)));S.projet.hPlancher=0.2;S.projet.sdpManuel=null;S.projet.garageSurf=null;
+  tplOuvertures(k);const n=feuMax(true);const m0=mode();autoForm();const m1=mode();fillInputs();schedule();toastAct(`Modèle « ${T.t} » appliqué${n?', ajusté aux limites du PLU':''}.${m1!==m0?(m1==='pc'?' Dossier passé en permis de construire.':' Dossier passé en déclaration préalable.'):''} Placez-le sur le plan de masse.`,'Annuler',bakRestore)}
 
+/* ouvertures d'un modèle : recalculées pour lui, jamais héritées du projet précédent (une porte de garage héritée retirait sa surface de la SDP) */
+const TPL_KIND={garage:'garage',garage2:'garage',atelier:'garage',abri:'abri',ext:'extension',maison:'maison'};
+function tplOuvertures(k){const w=wzState();const keep={kind:w.kind,preset:w.preset,garage:w.garage,forme:w.forme};
+  try{Object.assign(w,{kind:TPL_KIND[k]||'maison',preset:null,garage:false,forme:'rect'});autoOuvertures()}catch(e){S.projet.ouv={}}
+  finally{Object.assign(w,keep)}}
 /* constructions existantes : quelle est la maison, doublons */
 function exDups(){const K=S.existants;const out=[];for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){try{const a=exRing(K[i]),b=exRing(K[j]);if(pip(centroid(a),b)||pip(centroid(b),a))out.push([i,j])}catch(e){}}return out}
 function exAskHTML(){if(S.demo||!S.existants.length)return'';let o='';
@@ -4290,7 +4295,9 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-b]');if(!
   if(el.dataset.b==='projet.couv'&&COUV[v]){S.projet.couvCouleur=COUV[v];fillInputs()}
   if(el.id==='desc'){save();return}
   if(/^projet\.aile/.test(el.dataset.b)){if(/\.niv$/.test(el.dataset.b))setPath(S,el.dataset.b,+v);aileUI()}
+  if(/^projet\.(L|W|niveaux|nature|usage|combles|jambette|toit|pente|sdpManuel|garageSurf|ouvL|aile)/.test(el.dataset.b))autoFormSoon();
   schedule()});
+let afT;function autoFormSoon(){clearTimeout(afT);afT=setTimeout(()=>{try{autoForm()}catch(e){}},900)}
 $('#selCouv').innerHTML=Object.keys(COUV).map(c=>`<option>${c}</option>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.ui.tab=b.dataset.tab;$$('.wrap').forEach(w=>w.classList.toggle('on',w.id==='w-'+S.ui.tab));renderTabs();fit();save()});
 $('#chkChip').addEventListener('click',()=>{S.ui.tab='checks';$$('.wrap').forEach(w=>w.classList.toggle('on',w.id==='w-checks'));renderTabs()});
@@ -4841,7 +4848,7 @@ function renderModeUI(){ensureDossier();const m=mode();document.body.dataset.mod
     const st=curState();$('#esAvant').checked=st==='avant';$('#esApres').checked=st==='apres';$('#stateHint').textContent=st==='avant'?'Vous décrivez l\'ÉTAT EXISTANT : matériaux, couleurs, ouvertures et toiture actuels.':'Vous décrivez l\'ÉTAT PROJETÉ : ce qui sera réalisé.';
     $('#bCopyState').hidden=st!=='apres'}
   renderToitItems();if(m==='dp-cloture')renderClo()}
-$$('input.dmode').forEach(r=>r.addEventListener('change',e=>{if(e.target.checked){setMode(e.target.value);const d=e.target.closest('details');if(d)setTimeout(()=>{d.open=false;const n=d.nextElementSibling;if(n&&n.tagName==='DETAILS')n.open=true},250)}}));
+$$('input.dmode').forEach(r=>r.addEventListener('change',e=>{if(e.target.checked){const v=e.target.value;if(v==='pc'||v==='dp-constr'){ensureDossier();let auto=null;try{auto=formNeeded().f==='pc'?'pc':'dp-constr'}catch(er){}S.dossier.formForced=auto&&auto!==v?(v==='pc'?'pc':'dp'):null}setMode(v);const d=e.target.closest('details');if(d)setTimeout(()=>{d.open=false;const n=d.nextElementSibling;if(n&&n.tagName==='DETAILS')n.open=true},250)}}));
 $('#dpEx').addEventListener('change',e=>{S.dossier.exId=e.target.value;const ex=S.existants.find(x=>x.id===S.dossier.exId);fitToExisting(ex);fillInputs();renderAll();save()});
 $('#bDpFit').onclick=()=>{const ex=S.existants.find(x=>x.id===S.dossier.exId);if(!ex){toast('Choisissez la construction concernée.');return}fitToExisting(ex);fillInputs();renderAll();save();toast('Emprise reprise : vérifiez longueur, largeur et hauteur.')};
 $$('input[name=editState]').forEach(r=>r.addEventListener('change',e=>{if(e.target.checked)setEditState(e.target.value)}));
@@ -6097,13 +6104,14 @@ async function fetchRisques(){const T=S.terrain;if(!T.parcels.length)return;cons
     const pick=o=>o?{p:!!o.present,s:o.libelleStatutAdresse||o.libelleStatutCommune||'',sc:o.libelleStatutCommune||''}:null;
     T.risques={ok:true,t:Date.now(),url:j.url||'',n:Object.fromEntries(Object.entries(N).map(([k,v])=>[k,pick(v)])),tq:Object.fromEntries(Object.entries(Tq).map(([k,v])=>[k,pick(v)]))}}
   catch(e){T.risques={ok:false,t:Date.now()};throw new Error('Géorisques indisponible')}}
-function rgaLevel(){const R=S.terrain.risques;const g=R&&R.ok&&R.n.retraitGonflementArgile;if(!g)return null;const s=(g.s||'').toLowerCase();return/fort/.test(s)?'forte':/moyen/.test(s)?'moyenne':/faible/.test(s)?'faible':g.p?'présente':'nulle'}
+function rgaLevel(){const R=S.terrain.risques;const g=R&&R.ok&&R.n.retraitGonflementArgile;if(!g)return null;const s=(g.s||'').toLowerCase();return/fort|important|[ée]lev/.test(s)?'forte':/moyen|mod[ée]r/.test(s)?'moyenne':/faible/.test(s)?'faible':g.p?'présente':'nulle'}
 function seismeZone(){const R=S.terrain.risques;const g=R&&R.ok&&R.n.seisme;const m=g&&/([1-5])/.exec(g.sc||g.s||'');return m?+m[1]:null}
 function risqueList(){const R=S.terrain.risques;if(!R||!R.ok)return[];const N=R.n,Q=R.tq,out=[];const rg=rgaLevel();const build=!noBuild()&&mode()!=='dp-arbres';
   if(isPergMode()){if(N.inondation&&N.inondation.p)out.push({k:'inond',lvl:'info',t:'Terrain concerné par un risque d\'inondation',s:'Vérifiez le règlement du PPRI : les ouvrages en zone inondable peuvent y être réglementés.'});return out}
   if(!build&&!isPoolMode()){if(N.inondation&&N.inondation.p)out.push({k:'inond',lvl:'info',t:'Terrain concerné par un risque d\'inondation',s:'Une clôture pleine peut être interdite (libre écoulement des eaux) : vérifiez le règlement du PPRI.'});return out}
   if(rg==='forte'||rg==='moyenne')out.push({k:'rga',lvl:'warn',t:`Argiles : exposition ${rg}`,s:`Le sol peut gonfler et se rétracter selon l'humidité, ce qui fissure les maisons mal fondées. ${build?'Pour une maison, une étude de sol G2 est obligatoire avant les fondations (environ 1 200 à 3 000 €), et le vendeur d\'un terrain doit fournir une étude G1.':''}`});
   else if(rg==='faible')out.push({k:'rga',lvl:'ok',t:'Argiles : exposition faible',s:'Pas d\'étude de sol imposée ; elle reste conseillée.'});
+  else if(rg==='présente')out.push({k:'rga',lvl:'warn',t:'Argiles : exposition à vérifier',s:`Géorisques signale un retrait-gonflement des argiles (« ${(R.n.retraitGonflementArgile||{}).s||'niveau non précisé'} »). Vérifiez le niveau d'exposition sur georisques.gouv.fr : en exposition moyenne ou forte, une étude de sol G2 est obligatoire pour une maison.`});
   if(N.inondation&&N.inondation.p)out.push({k:'inond',lvl:'warn',t:'Terrain concerné par un risque d\'inondation',s:`${esc(N.inondation.s||'')} — Un plan de prévention peut imposer une hauteur minimale de plancher ou interdire certaines constructions : vérifiez le règlement du PPRI en mairie.`});
   if(N.remonteeNappe&&N.remonteeNappe.p&&/fort|débord|cave/i.test(N.remonteeNappe.s||''))out.push({k:'nappe',lvl:'info',t:'Remontée de nappe possible',s:'Évitez le sous-sol, prévoyez un vide sanitaire et un drainage.'});
   if(N.mouvementTerrain&&N.mouvementTerrain.p)out.push({k:'mvt',lvl:'warn',t:'Mouvements de terrain recensés',s:`${esc(N.mouvementTerrain.s||'')} — Une étude de sol est fortement conseillée.`});
