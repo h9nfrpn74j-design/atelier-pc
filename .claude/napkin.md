@@ -98,3 +98,16 @@
 - `aiCheck` : corrélation des contours (Sobel, 160 px) dans la boîte de la maison vs 3D (seuil `AI_TH` 0.55, et > photo brute + 0.05), écart couleur hors maison (`AI_BG` 20). Banc `t/ai.js` : bonne 0.84–0.95, décalée 3 % 0.56, décalée 10 % 0.42, agrandie 0.14, supprimée vsPhoto 0.96.
 - Stockage `S.photos.aiImg/aiKey/aiQ/aiUse` (+`2` pour la vue lointaine). `insShown(far)` = image du dossier (Gemini si choisie ET `aiKey` == `onsiteKey()+pose`, sinon 3D). Projet modifié → retour auto à la 3D + message « refaites ».
 - Légende PCMI6 mentionne « retouché par IA » : ne jamais présenter le rendu IA comme une photo brute.
+
+## Revue complète — v33
+- Deux jeux de règles : `checks()` (S.regles, éditables) et `feasibility()` (base de zones R : r3 écart entre bâtiments…). Assistant et appli principale lisent maintenant les mêmes : `implIssues()` (implantation) et `allIssues()` (tout). Ne plus tester une seule des deux.
+- Reculs latéraux évalués limite par limite (`limBad(d,R)` sur `D.pairs`) : 0,02 m d'une limite = « en limite » (autorisé si `limiteOk`), pas « trop près ». `findFreeSpot` tente de coller à une limite ou à la maison existante ; écart 0,1–3 m pénalisé (passage étroit).
+- Pergola/véranda/carport : `pergDefaultPos` essaie chaque mur de chaque bâtiment conservé (habitation d'abord) et exige un rectangle dans la parcelle.
+- Division : `divAuto()` cherche la découpe (angle, décalage) sans défaut ; `divBuildable` (rayon inscrit ≥ recul + 3,5 m) → avertissement honnête « lot B trop petit ». Sur AE 72 aucune division constructible.
+- Arbres : si `protectVerdict().need===false` la fin dit « en principe, pas de déclaration » (pas de bouton PDF principal). Cerfa division = 13702.
+- Annexe accolée à un bâtiment existant = extension (seuil 40 m² en zone U) dans `formNeeded`.
+- Notice : c) et e) jamais vides à l'impression (textes par défaut dans `noticePrint` FB) ; phrase « en limite séparative » quand d < 0,05.
+- `normS` (dans `unpackS`) complète un vieux projet importé avec les rubriques manquantes (photos, règles…) sans y mettre les textes de démo.
+- Sombre : `--on-accent` pour le texte sur fond accent ; cibles tactiles ≥ 40 px dans l'assistant.
+- Rendu des cerfa avec pypdfium2 : `doc.init_forms()` + `may_draw_forms=True`, sinon les champs paraissent vides.
+- Service worker désactivé sur `localhost` : tester le hors-ligne sur 127.0.0.1.

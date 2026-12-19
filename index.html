@@ -47,11 +47,11 @@
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:light;--head:#18211F;
 }
-:root[data-theme=dark]{--paper:#0F1513;--panel:#171F1D;--ink:#E4EAE7;--muted:#9AA8A3;--line:#2C3835;--soft:#1D2725;--accent:#7FC4BA;--accent-soft:#1E3A36;--ok:#6CC08C;--warn:#E0AE55;--bad:#EE8577;--head:#0B100F;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#0F1513;--panel:#171F1D;--ink:#E4EAE7;--muted:#9AA8A3;--line:#2C3835;--soft:#1D2725;--accent:#7FC4BA;--accent-soft:#1E3A36;--ok:#6CC08C;--warn:#E0AE55;--bad:#EE8577;--head:#0B100F;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#0F1513;--panel:#171F1D;--ink:#E4EAE7;--muted:#9AA8A3;--line:#2C3835;--soft:#1D2725;--accent:#7FC4BA;--on-accent:#0B1A17;--accent-soft:#1E3A36;--ok:#6CC08C;--warn:#E0AE55;--bad:#EE8577;--head:#0B100F;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#0F1513;--panel:#171F1D;--ink:#E4EAE7;--muted:#9AA8A3;--line:#2C3835;--soft:#1D2725;--accent:#7FC4BA;--on-accent:#0B1A17;--accent-soft:#1E3A36;--ok:#6CC08C;--warn:#E0AE55;--bad:#EE8577;--head:#0B100F;color-scheme:dark}}
 :root[data-theme=sun]{--paper:#FFFFFF;--panel:#FFFFFF;--ink:#000;--muted:#1E2422;--line:#7A8581;--soft:#F2F2F2;--accent:#0A4541;--accent-soft:#CFE3DF;--head:#000}
 :root[data-theme=sun] body{font-weight:500}:root[data-theme=sun] .btn{border-width:2px}
-.sheet,.wz-masse,.wz-prev{--ink:#18211F;--muted:#5A6863;--line:#D3D9D5;--panel:#fff;--soft:#F5F7F4;--paper:#EEF0EC;--accent:#1E5A56;--accent-soft:#DDEAE7;color-scheme:light}
+.sheet,.wz-masse,.wz-prev{--ink:#18211F;--muted:#5A6863;--line:#D3D9D5;--panel:#fff;--soft:#F5F7F4;--paper:#EEF0EC;--accent:#1E5A56;--on-accent:#fff;--accent-soft:#DDEAE7;color-scheme:light}
 /* plein écran, 3D, puce de modification */
 body.fs header.top,body.fs .mnav,body.fs aside,body.fs #scaleBar,body.fs .tabs{display:none!important}body.fs .main{grid-template-columns:1fr!important}body.fs .stagecol{left:0!important;visibility:visible!important;pointer-events:auto!important}body.fs .app{grid-template-rows:1fr!important}
 .edit-chip{position:fixed;z-index:85;border:0;border-radius:999px;padding:10px 14px;background:var(--head);color:#fff;font:600 13px var(--f-ui);box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;max-width:250px}
@@ -93,7 +93,7 @@ body.fs header.top,body.fs .mnav,body.fs aside,body.fs #scaleBar,body.fs .tabs{d
 .i3d-empty{max-width:420px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}.i3d-empty[hidden]{display:none}.i3d-empty .hint{color:rgba(255,255,255,.6)}
 .i3d-panel{background:var(--panel);color:var(--ink);padding:12px 14px calc(12px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:8px}
 .i3d-panel.dis>*:not(.i3d-use){opacity:.4;pointer-events:none}.i3d-panel .f b{float:right;font:600 12px var(--f-mono);color:var(--accent)}
-.i3d-panel .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}.i3d-more summary{cursor:pointer;font-weight:600;padding:4px 0}.i3d-use{margin-top:auto;min-height:48px;font-size:15px;position:sticky;bottom:0;box-shadow:0 -10px 14px var(--panel)}
+.i3d-panel .btn.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}.i3d-more summary{cursor:pointer;font-weight:600;padding:4px 0}.i3d-use{margin-top:auto;min-height:48px;font-size:15px;position:sticky;bottom:0;box-shadow:0 -10px 14px var(--panel)}
 .zm-stage{display:block}#zmMap{position:absolute;inset:0;background:#e8e6df}.zm-st{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:500;background:rgba(13,18,17,.82);color:#fff;padding:6px 12px;border-radius:99px;font-size:13px;pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 .zm-lbl span{display:inline-block;transform:translate(-50%,-50%);background:#fff;border:2px solid;border-radius:6px;padding:1px 6px;font:700 12px var(--f-ui);color:#18211F;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .zm-mine,.zm-sel{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}.zm-sel{border-color:var(--accent)}
@@ -207,7 +207,7 @@ input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--line
 input[type=range]{width:100%;accent-color:var(--accent)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
 .btn:hover{background:var(--soft)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 .btn.primary:hover{background:#174744}
 .btn.sm{padding:4px 9px;font-size:12px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -405,7 +405,7 @@ a.btn{text-decoration:none;color:inherit}
 .impl-h{font:600 12px var(--f-tech);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .impl-row{display:grid;grid-template-columns:22px 1fr 84px 14px;gap:6px;align-items:center}
 .impl-row select,.impl-row input{padding:5px 7px;font-size:13px}
-.impl-n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 11px var(--f-mono)}
+.impl-n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);display:grid;place-items:center;font:700 11px var(--f-mono)}
 .impl-or{grid-template-columns:22px 1fr 120px}
 .impl-n.par{background:var(--panel);color:var(--accent);border:1.5px solid var(--accent);font-size:13px}
 .impl-row .u{font-size:12px;color:var(--muted)}
@@ -419,7 +419,7 @@ a.btn{text-decoration:none;color:inherit}
 .stagecol{position:relative}
 .seg2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg2 label{display:flex;gap:6px;align-items:center;justify-content:center;padding:7px 6px;font-size:12.5px;font-weight:600;cursor:pointer;background:var(--panel);text-align:center}
-.seg2 label:has(input:checked){background:var(--accent);color:#fff}.seg2 input{position:absolute;opacity:0;pointer-events:none}
+.seg2 label:has(input:checked){background:var(--accent);color:var(--on-accent,#fff)}.seg2 input{position:absolute;opacity:0;pointer-events:none}
 .seg2 label:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
 .rangev{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center}
 #stage.dropping{outline:3px dashed var(--accent);outline-offset:-10px;background:var(--accent-soft)}
@@ -433,7 +433,7 @@ a.btn{text-decoration:none;color:inherit}
 .dpbox select{padding:6px 8px}
 .seg-state label:has(input:checked){background:#7a4e1d}
 body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{display:none!important}
-.wz-forme{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px}.wz-forme label{display:grid;justify-items:center;gap:2px;padding:6px 4px;border:1.5px solid var(--line,#ddd);border-radius:12px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink,#18211F)}.wz-forme input{position:absolute;opacity:0;pointer-events:none}.wz-forme label:has(input:checked){border-color:var(--acc,#1E5A56);background:rgba(30,90,86,.08);color:var(--acc,#1E5A56)}
+.wz-forme{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px}.wz-forme label{display:grid;justify-items:center;gap:2px;padding:6px 4px;border:1.5px solid var(--line,#ddd);border-radius:12px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink,#18211F)}.wz-forme input{position:absolute;opacity:0;pointer-events:none}.wz-forme label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 .fready{position:fixed;inset:0;z-index:300;background:rgba(10,14,13,.45);display:grid;place-items:end center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}.fr-box{background:var(--panel,#fff);color:var(--ink,#18211F);border-radius:16px;padding:16px;display:grid;gap:10px;width:min(440px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}.fr-n{font-size:13px;color:var(--mut,#5b6763);word-break:break-all}
 .ios-hint{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:120;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;background:#18211F;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:13.5px;line-height:1.4}.ios-hint>div>b:first-child{display:block;margin-bottom:3px}.ios-hint button{background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
 @keyframes tzp{0%{stroke-opacity:1}50%{stroke-opacity:.25}100%{stroke-opacity:1}}.tz-pulse{animation:tzp 1.1s infinite}
@@ -589,10 +589,11 @@ body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{displ
 .wz-split>div{display:grid;gap:12px;align-content:start}
 .wz-prev{border:1px solid var(--line);border-radius:10px;padding:10px;background:linear-gradient(#F4F7F6,#fff)}
 .wz-prev svg{width:100%;height:auto;max-height:46vh;display:block}
+.wz-prev .btn{background:#fff;color:#18211F;border-color:#C9D1CD}.wz-prev .hint,.wz-prev p{color:#4A5753}.wz-prev b{color:#18211F}
 .wz-masse{background:#fff}
 .wz-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .wz-seg label{display:flex;gap:6px;align-items:center;justify-content:center;padding:9px;cursor:pointer;font-size:13px}
-.wz-seg label:has(input:checked){background:var(--accent);color:#fff}.wz-seg input{position:absolute;opacity:0}
+.wz-seg label:has(input:checked){background:var(--accent);color:var(--on-accent,#fff)}.wz-seg input{position:absolute;opacity:0}
 .wz-styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wz-styles label{position:relative;display:grid;grid-template-columns:34px 1fr;column-gap:9px;border:1px solid var(--line);border-radius:9px;padding:8px;cursor:pointer}
 .wz-styles label.on,.wz-styles label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
@@ -632,7 +633,8 @@ body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{displ
 @media print{.wiz{display:none!important}}
 @media print{.al-h{display:none!important}}.wz-masse .al-h{display:none}
 /* Sur place : caméra et placement */
-.wz-ab{display:grid;gap:6px}.wz-ab>b{font-size:13px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px}.wz-chips button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 12px;font:500 13px var(--f-ui);cursor:pointer}.wz-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wz-ab{display:grid;gap:6px}.wz-ab>b{font-size:13px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px}.wz-chips button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 12px;font:500 13px var(--f-ui);cursor:pointer}.wiz .btn.sm,.wz-chips button,.wiz .oe-tabs button{min-height:40px}.wz-x{min-width:44px;min-height:44px}
+.wz-chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 .ai-card{border:1.5px dashed var(--line,#ccc);border-radius:12px;padding:10px 12px;margin:-4px 0 12px;display:grid;gap:6px}.ai-card .hint{display:block}.ai-card .hint.bad{color:#C0392B;font-weight:600}
 .ai-row{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}.ai-row img{width:110px;border-radius:8px;display:block}.ai-choice{display:grid;gap:4px;margin-top:4px;font-size:14px}.ai-choice label{display:flex;gap:6px;align-items:center}
 .ai-help{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:14px}.ai-help>div{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:10px;max-width:420px;max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}.ai-help b{font-size:16px}.ai-help ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px;line-height:1.4}.ai-help .btns{display:grid;gap:8px}.ai-help pre{white-space:pre-wrap;font-size:12.5px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));padding:8px;border-radius:8px;margin:6px 0 0}
@@ -715,7 +717,7 @@ body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{displ
 .pl-row4{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;align-items:center;font-size:13px}.pl-row4 input{width:100%;accent-color:var(--accent)}
 /* Éditeur de façades */
 .oe-tabs{display:flex;gap:6px;flex-wrap:wrap}.oe-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;font:600 12px var(--f-ui);cursor:pointer}
-.oe-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.oe-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 .oe-wrap{border:1px solid var(--line);border-radius:10px;background:linear-gradient(#EEF4F7,#fff 70%);padding:8px}
 #oeSvg{width:100%;height:auto;display:block;touch-action:none;max-height:42vh}
 .oe-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.oe-add select{padding:6px 8px;border:1px solid var(--line);border-radius:6px}
@@ -724,7 +726,7 @@ body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{displ
 .oe-sel input{width:74px}
 .pl-mtools{position:absolute;right:8px;top:8px;display:grid;gap:6px;justify-items:end}
 .pl-mtools button{width:42px;height:42px;border-radius:10px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.95);font:600 20px var(--f-ui);cursor:pointer;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.pl-mtools button.wide{width:auto;height:34px;padding:0 10px;font-size:12px}.pl-mtools button.wide.on{background:var(--accent);color:#fff}
+.pl-mtools button.wide{width:auto;height:34px;padding:0 10px;font-size:12px}.pl-mtools button.wide.on{background:var(--accent);color:var(--on-accent,#fff)}
 .pl-move{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.pl-move .sep{flex:1}.pl-move b{font:600 12px var(--f-mono);min-width:38px;text-align:right;color:var(--ink)}
 .pl-move button{width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:600 20px var(--f-ui);cursor:pointer;flex:none}
 .pl-move button:active{background:var(--accent-soft)}
@@ -742,7 +744,7 @@ body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{displ
 .here-bar{padding:12px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .here-bar .btn{width:100%;min-height:58px;font-size:18px;font-weight:700}
 @media print{.here{display:none!important}}
-.pl-move button.fine{width:auto;padding:0 12px;font-size:13px}.pl-move button.fine.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pl-move button.fine{width:auto;padding:0 12px;font-size:13px}.pl-move button.fine.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
 .pl-dial{display:flex;gap:6px;align-items:center;position:relative}
 .pl-dial>button{width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:600 20px var(--f-ui);cursor:pointer;flex:none}
 .pl-dial .dial{flex:1;height:46px;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;touch-action:none;cursor:ew-resize;background:var(--panel);display:grid;place-items:center}
@@ -762,9 +764,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pl-side{display:grid;gap:6px}
 .pl-side .pl-tools,.pl-side .pl-pz,.pl-side .pl-mtools{position:static;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start;pointer-events:auto}
 .pl-side .pl-tools button,.pl-side .pl-tools select{padding:6px 10px;font-size:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-.pl-side .pl-tools button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pl-side .pl-tools button.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
 .pl-side .pl-pz button,.pl-side .pl-mtools button{width:36px;height:36px;font-size:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.pl-side .pl-mtools button.wide{width:auto;height:36px}.pl-side .pl-mtools button.wide.on,.pl-side .pl-mtools button.vegon{background:var(--accent);color:#fff}
+.pl-side .pl-mtools button.wide{width:auto;height:36px}.pl-side .pl-mtools button.wide.on,.pl-side .pl-mtools button.vegon{background:var(--accent);color:var(--on-accent,#fff)}
 .pl-side [hidden]{display:none!important}.pl-side .pl-row1{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #plMsg{font-size:13px;line-height:1.35}#plMsg .more{color:#8FC7C0;cursor:pointer;margin-left:4px;font-weight:600}
 .place.land{grid-template-columns:minmax(0,1fr) min(300px,40vw);grid-template-rows:auto 1fr}
@@ -806,7 +808,7 @@ header.top{background:var(--panel);color:var(--ink);border-bottom:1px solid var(
 .brand b{color:var(--accent)}
 .top .addr{opacity:1;color:var(--muted);font-weight:500}
 .top .btn{background:var(--panel);color:var(--ink);border-color:var(--line)}.top .btn:hover{background:var(--soft)}
-.top .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.top .btn.primary:hover{filter:brightness(1.1)}
+.top .btn.primary{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}.top .btn.primary:hover{filter:brightness(1.1)}
 .hbtn{border-color:var(--line);color:var(--ink)}.saved{color:var(--ok)}.saved[data-st=saving]{color:var(--muted)}.saved[data-st=demo]{color:var(--warn)}
 #bI3d,#bDos,#bOpen,#bSave,#bPrintOne,#bPrint,#bCerfa,#bZip{display:none!important}
 .prog{background:transparent}
@@ -816,7 +818,7 @@ header.top{background:var(--panel);color:var(--ink);border-bottom:1px solid var(
 .stepper button:hover{color:var(--ink)}
 .stepper button i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12.5px var(--f-ui);font-style:normal;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
 .stepper button.ok i{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
-.stepper button.on{color:var(--ink);border-bottom-color:var(--accent)}.stepper button.on i{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stepper button.on{color:var(--ink);border-bottom-color:var(--accent)}.stepper button.on i{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
 .stepper span{display:grid;min-width:0}.stepper b{font-size:13.5px;font-weight:650}.stepper small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
 .stepper .sep{flex:0 0 18px;align-self:center;height:1px;background:var(--line)}
 .fd{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}.fd-g{background:#2F9E5B}.fd-o{background:#E0A021}.fd-r{background:#D2493B}
@@ -871,11 +873,11 @@ body.pick-on #svg-masse{cursor:crosshair}
 .ck-top{position:sticky;top:-24px;z-index:3;background:var(--paper);padding:8px 0 10px;margin-top:-8px;border-bottom:1px solid var(--line)}
 .ck-top h2{margin:0 0 8px;font:700 22px var(--f-ui)}
 .ck-nav{display:flex;gap:6px;flex-wrap:wrap}.ck-nav button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px 6px 6px;font:600 12.5px var(--f-ui);color:var(--ink);cursor:pointer}
-.ck-nav button:hover{border-color:var(--accent)}.ck-nav button>span{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px}
+.ck-nav button:hover{border-color:var(--accent)}.ck-nav button>span{width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);display:grid;place-items:center;font-size:11px}
 .ck-nav em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;font-weight:700}.ck-nav em.b{background:#FCEBE8;color:#B3261E}.ck-nav em.w{background:#FDF4E1;color:#8A5A00}.ck-nav em.o{background:#EAF6EE;color:#1E6B3E}
 .ck-sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;display:grid;gap:10px;scroll-margin-top:110px}
 .checks .ck-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line);font:700 17px var(--f-ui)}
-.ck-h>span{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.ck-h>span{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);display:grid;place-items:center;font-size:13px;flex:none}
 .ck-h small{margin-left:auto;font:500 12px var(--f-ui);color:var(--muted)}
 .ck-sec .ck{background:var(--soft);border-color:transparent}
 .ck-g{display:grid;gap:6px}.ck-g h3{margin:8px 0 2px;font:650 12px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px}
@@ -1608,7 +1610,11 @@ let quotaWarned=false;
 function packS(){const o=S.onsite&&S.onsite.shot,o2=S.onsite&&S.onsite.shot2;const r1=o&&o.img&&o.img===S.photos.p7,r2=o2&&o2.img&&o2.img===S.photos.p8;const i1=r1&&o.img,i2=r2&&o2.img;if(r1)o.img='@p7';if(r2)o2.img='@p8';try{return JSON.stringify(S)}finally{if(r1)o.img=i1;if(r2)o2.img=i2}}
 /* défense : aucun texte du dossier (fichier, lien partagé, données publiques) ne doit pouvoir glisser de balise HTML dans l'affichage */
 function deFang(o,d=0){if(!o||typeof o!=='object'||d>14)return o;for(const k in o){const v=o[k];if(typeof v==='string'){if(!v.startsWith('data:')&&/<[A-Za-z\/!?]/.test(v))o[k]=v.replace(/<(?=[A-Za-z\/!?])/g,'‹')}else if(v&&typeof v==='object')deFang(v,d+1)}return o}
-function unpackS(x){deFang(x);if(x&&x.onsite&&x.onsite.shot&&x.onsite.shot.img==='@p7')x.onsite.shot.img=x.photos&&x.photos.p7||null;if(x&&x.onsite&&x.onsite.shot2&&x.onsite.shot2.img==='@p8')x.onsite.shot2.img=x.photos&&x.photos.p8||null;return x}
+function normS(x){if(!x||typeof x!=='object')return x;try{const D=demoState();
+  for(const k of ['regles','projet','photos','dem','meta','ui']){const v=x[k];const ok=v&&typeof v==='object'&&!Array.isArray(v);if(k==='projet'&&ok)for(const t of['etatInitial','cloture','plantations','abords'])if(v[t]==null)v[t]='';x[k]=ok?{...D[k],...v}:D[k]}
+  if(k0(x,'projet'))x.projet.toitItems=x.projet.toitItems||[];if(!Array.isArray(x.existants))x.existants=[];if(x.demo==null)x.demo=false}catch(e){}return x}
+function k0(o,k){return o[k]&&typeof o[k]==='object'}
+function unpackS(x){deFang(x);normS(x);if(x&&x.onsite&&x.onsite.shot&&x.onsite.shot.img==='@p7')x.onsite.shot.img=x.photos&&x.photos.p7||null;if(x&&x.onsite&&x.onsite.shot2&&x.onsite.shot2.img==='@p8')x.onsite.shot2.img=x.photos&&x.photos.p8||null;return x}
 function saveLocal(){if(ESSAI){try{const el=$('#savedInd');if(el){el.dataset.st='demo';el.textContent='Mode essai : rien n\'est enregistré'}}catch(e){}return}if(typeof idbSave==='function')idbSave();if(typeof histRecord==='function'){histRecord();savedUI(S.demo?'demo':'saving')}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('atelier-pc',packS())}catch(e){try{const c=JSON.parse(JSON.stringify(S));for(const k of['p7','p8','ins','insImg','aiImg','aiImg2'])c.photos[k]=null;if(c.onsite)c.onsite.shot=null;localStorage.setItem('atelier-pc',JSON.stringify(c));
   if(!quotaWarned&&!window.indexedDB){quotaWarned=true;toast('Vos images sont trop lourdes pour la sauvegarde automatique du navigateur. Elles restent affichées : utilisez « Enregistrer » pour les conserver dans un fichier projet.',8000)}}catch(_){}}},400)}
 
@@ -2132,6 +2138,8 @@ function parkPos(){const p=S.projet;if(p.parkX!=null)return[p.parkX,p.parkY];con
 function parkRot(){const e=voieMain();return e?Math.atan2(e.b[1]-e.a[1],e.b[0]-e.a[0]):S.projet.rot*D2R}
 
 /* ================= Contrôles ================= */
+/* une limite séparative est respectée si la construction est à la distance minimale, ou collée à elle quand le PLU l'autorise */
+function limBad(d,R){return d<0.05?!R.limiteOk:d+1e-6<(+R.reculLim||0)}
 function distances(){
   const {rings,E}=boundary();const C=bldPoly();const nC=C.length;let dv=null,dl=null;const pairs=[];
   for(const e of E){let best={d:1e9};for(const c of C){const r=pSeg(c,e.a,e.b);if(r.d<best.d)best={d:r.d,p:c,q:r.q}}
@@ -2148,8 +2156,8 @@ function checks(){if(mode()!=='pc'&&mode()!=='dp-constr')return dpChecks();
   add(D.inside?'ok':'bad',D.inside?'La construction est entièrement sur le terrain':'La construction dépasse les limites du terrain',D.inside?'':'Déplacez-la sur le plan de masse.');
   if(!boundary().E.some(e=>e.voie))add('warn','Voie non désignée','Indiquez de quel côté est la rue : bouton « Désigner la voie », puis touchez le bord du terrain qui donne sur la rue.');
   else if(R.reculVoie!=null&&D.dv!=null)add(D.dv+0.005>=R.reculVoie?'ok':'bad',`Recul par rapport à la voie : ${fmt(D.dv)} m`,`Minimum exigé : ${fmt(R.reculVoie)} m.`);
-  if(D.dl!=null&&R.reculLim!=null){const enLim=D.dl<0.05;const ok=enLim?R.limiteOk:D.dl+1e-6>=R.reculLim;
-    add(ok?'ok':'bad',`Recul minimal aux limites séparatives : ${fmt(D.dl)} m`,enLim?(R.limiteOk?'Implantation en limite autorisée.':'Implantation en limite non autorisée par vos règles.'):`Minimum exigé : ${fmt(R.reculLim)} m${R.limiteOk?' (ou en limite)':''}.`)}
+  if(D.dl!=null&&R.reculLim!=null){const L=D.pairs.filter(x=>!x.e.voie);const badL=L.filter(x=>limBad(x.d,R));const shown=badL.length?Math.min(...badL.map(x=>x.d)):D.dl;const enLim=shown<0.05;
+    add(badL.length?'bad':'ok',`Recul minimal aux limites séparatives : ${fmt(shown)} m`,enLim?(R.limiteOk?'Implantation en limite autorisée.':'Implantation en limite non autorisée par vos règles.'):`Minimum exigé : ${fmt(R.reculLim)} m${R.limiteOk?' (ou en limite)':''}, de chaque limite.`)}
   if(S.projet.nature==='annexe'&&(R.annexeH||R.annexeEmp||R.carportH)){const sf=surfaces(),O=openPart();
     if(R.annexeH)add(h.hE<=+R.annexeH+1e-6?'ok':'bad',`Annexe : hauteur ${fmt(h.hE)} m pour ${fmt(+R.annexeH)} m maximum`,`Hauteur à l'égout mesurée ${h.refTxt}. ${O&&R.carportH?`La partie ouverte relève de la règle « carport » (${fmt(+R.carportH)} m), mais le bâtiment forme un seul volume : l'instructeur peut lui appliquer la règle d'annexe. À faire confirmer en mairie.`:''}`);
     if(R.annexeEmp){const v=O?sf.empClos:sf.emprise;add(v<=+R.annexeEmp+1e-6?'ok':'bad',`Annexe : emprise ${fmt(v,0)} m² pour ${fmt(+R.annexeEmp,0)} m² maximum`,O?`Partie fermée seulement ; avec l'abri ouvert, l'emprise totale est de ${fmt(sf.emprise,0)} m².`:'')}
@@ -2160,7 +2168,7 @@ function checks(){if(mode()!=='pc'&&mode()!=='dp-constr')return dpChecks();
   if(S.existants.length)add('info',`${S.existants.length} construction${S.existants.length>1?'s':''} existante${S.existants.length>1?'s':''} sur le terrain`,`${K.length} conservée${K.length>1?'s':''}, ${DM.length} à démolir. Vérifiez la liste à l'étape 01 : usage, hauteur et surface de plancher.`);
   const ov=K.filter(e=>polysOverlap(batShrunk(),exRing(e)));
   if(ov.length)add('bad','Le projet chevauche une construction existante conservée',`${esc(ov.map(e=>e.usage).join(', '))} : déplacez le projet ou indiquez que cette construction sera démolie.`);
-  const ne=nearestExisting();if(ne&&!ov.length)add('info',`Distance à la construction existante la plus proche : ${fmt(ne.d)} m`,ne.d<0.1?'Le projet est accolé à cette construction.':'Vérifiez si le PLU impose une distance minimale entre deux constructions sur un même terrain.');
+  const ne=nearestExisting();if(ne&&!ov.length)add(ne.d>=0.1&&ne.d<3?'warn':'info',`Distance à la construction existante la plus proche : ${fmt(ne.d)} m`,ne.d<0.1?'Le projet est accolé à cette construction.':ne.d<3?'Passage étroit entre les deux. Vérifiez si le PLU impose une distance minimale entre deux constructions sur un même terrain (souvent 3 ou 4 m), ou accolez-les.':'Vérifiez si le PLU impose une distance minimale entre deux constructions sur un même terrain.');
   for(const a of amList().filter(a=>a.k==='pv')){const g=pvGeom(a);add(g.kwc<3&&g.H<=1.8?'ok':'warn','Panneaux solaires au sol',pvSeuil(a)+' Forfait de taxe d\'aménagement : 10 € par m² de panneaux, sauf exonération votée par la commune.')}
   for(const a of amList().filter(a=>a.k==='piscine')){const d=poolDists(a)[0];const ins=poolPoly(a,+a.marg||0).every(q=>inParcel(q,boundary().rings));add(ins?'info':'bad',`Piscine : bassin de ${fmt(polyArea(poolPoly(a)),1)} m²`,`${ins?'':'Elle dépasse du terrain. '}${poolSeuil()} Distance à la limite la plus proche : ${d?fmt(d.d,2):'—'} m. Vérifiez le recul imposé aux piscines par le PLU.`)}
   if(R.ces!=null&&R.ces!==''&&A){const c=TT.empTot/A*100;add(c<=R.ces+1e-6?'ok':'bad',`Emprise au sol totale : ${fmt(TT.empTot,1)} m², soit ${fmt(c,1)} % du terrain`,`Projet ${fmt(sf.emprise,1)} m²${TT.empAm>0.05?` + aménagements (piscine, terrasse, pergola) ${fmt(TT.empAm,1)} m²`:''} + existant conservé ${fmt(TT.empEx,1)} m². Maximum autorisé : ${fmt(+R.ces,0)} %.`)}
@@ -2732,9 +2740,20 @@ function divChecks(add){const G=divGeom();if(!G){add('bad','Terrain non chargé'
   add('info',`Lot A : ${fmt(A.area,0)} m² — lot B : ${fmt(B.area,0)} m²`,`Façade sur rue : ${fmt(A.front,1)} m (A), ${fmt(B.front,1)} m (B). La surface exacte sera fixée par le géomètre-expert (bornage et document d'arpentage).`);
   for(const L of [A,B].filter(l=>l.front<3)){const O=L===A?B:A;add(divS().acces==='servitude'?'warn':'bad',L.front<0.3?`Le lot ${L.name} n'a pas d'accès à la rue`:`Accès du lot ${L.name} trop étroit`,divS().acces==='servitude'?`Une servitude de passage de ${fmt(+divS().srv||3.5,1)} m sur le lot ${O.name} est prévue : vérifiez la largeur minimale exigée par le PLU (souvent 3 à 4 m) et par les pompiers.`:'Prévoyez une servitude de passage (réglages de la division) ou déplacez la limite pour que chaque lot touche la rue.')}
   for(const x of divExDist()){if(x.cut)add('bad','La limite traverse une construction existante','Déplacez la limite de division.');else if(R.reculLim&&x.d<+R.reculLim)add('bad',`Construction existante à ${fmt(x.d,2)} m de la nouvelle limite`,`Le PLU impose ${fmt(+R.reculLim,1)} m : la division rendrait la construction non conforme. Éloignez la limite.`);else add('ok',`Construction existante à ${fmt(x.d,2)} m de la nouvelle limite`,'')}
+  if(divS().usageB==='bâtir'&&B.area&&!divBuildable(B))add('warn',`Le lot B (${fmt(B.area,0)} m²) paraît trop petit ou trop étroit pour une maison`,`Avec ${fmt(+R.reculLim||3,1)} m de recul aux limites, une maison de 7 m de large n'y tient pas. Un lot à bâtir mesure en général au moins 300 à 400 m² et 15 m de large.`);
   if(R.ces&&A.area){const e=exKept().reduce((s,e)=>s+exArea(e),0);const p=e/A.area*100;add(p>+R.ces?'bad':'ok',`Emprise au sol du lot A après division : ${fmt(p,0)} %`,`Maximum du PLU : ${fmt(+R.ces,0)} %.`)}
   add('info','Formalité',divS().usageB==='bâtir'?'Division en vue de bâtir, sans voie ni espace commun créés : déclaration préalable de lotissement (cerfa 13702, à vérifier sur service-public.gouv.fr). Permis d\'aménager si des voies ou espaces communs sont créés, ou en site patrimonial remarquable / abords de monument historique.':'Division sans projet de construction : en principe pas de lotissement, mais la commune peut avoir instauré un contrôle des divisions (renseignez-vous en mairie).');
   add('info','Professionnels','Un géomètre-expert réalise le bornage, le plan de division définitif et le document d\'arpentage (obligatoire pour la vente). Notaire pour la vente et la servitude éventuelle.')}
+/* meilleure découpe : la limite qui respecte le plus de règles, avec un lot B utile */
+/* plus grand cercle qui tient dans le lot (m) : sert à savoir si une maison peut y tenir */
+function lotInR(L){const P=(L.p||[]).slice().sort((a,b)=>polyArea(b)-polyArea(a))[0];if(!P)return 0;const b=bbox(P);const st=Math.max(0.4,Math.max(b[2]-b[0],b[3]-b[1])/40);let m=0;
+  for(let x=b[0];x<=b[2];x+=st)for(let y=b[1];y<=b[3];y+=st){if(!pip([x,y],P))continue;let d=1e9;for(let i=0;i<P.length;i++)d=Math.min(d,pSeg([x,y],P[i],P[(i+1)%P.length]).d);if(d>m)m=d}return m}
+function divBuildable(L){const r=+S.regles.reculLim||3;return lotInR(L)>=r+3.5}
+function divBad(){const out=[];divChecks((l,t,d)=>{if(l==='bad')out.push({t,s:d||''})});return out}
+function divAuto(){const {rings}=boundary();if(!rings.length)return false;const D=divS();const X={rot:D.rot,off:D.off};const bb=bbox(rings.flat());const Rm=Math.hypot(bb[2]-bb[0],bb[3]-bb[1])/2;let best=null;
+  for(let rot=-90;rot<=90;rot+=15)for(let off=-Rm;off<=Rm;off+=0.5){D.rot=rot;D.off=Math.round(off*10)/10;const G=divGeom();if(!G||!G.lots[0].area||!G.lots[1].area)continue;const B=G.lots[1],A=G.lots[0];
+    const nb=divBad().length;const sc=-nb*1000-(D.usageB==='bâtir'&&!divBuildable(B)?500:0)+Math.min(B.area,700)*0.5+Math.min(A.area,B.area)*0.1+Math.min(B.front,12)*2+Math.min(A.front,12)*1-(Math.abs(rot)%90===0?0:3);if(!best||sc>best.sc)best={sc,rot,off:D.off,nb}}
+  if(!best){Object.assign(D,X);return false}D.rot=best.rot;D.off=best.off;return best.nb===0}
 function divText(){const G=divGeom();if(!G)return'';const [A,B]=G.lots;const D=divS();
   return`Le projet consiste à diviser le terrain en deux lots : le lot A, d'environ ${fmt(A.area,0)} m², ${exKept().length?'conserve la construction existante':'est destiné à rester en l\'état'} ; le lot B, d'environ ${fmt(B.area,0)} m², ${D.usageB==='bâtir'?'est destiné à recevoir une maison individuelle':'reste non bâti (jardin)'}. La nouvelle limite, d'une longueur de ${fmt(G.len,1)} m, ${A.front>0.3&&B.front>0.3?'rejoint la voie publique : chaque lot dispose d\'un accès direct':(()=>{const E=A.front<=0.3?A:B,O=E===A?B:A;return D.acces==='servitude'?`laisse le lot ${E.name} sans façade sur la voie : il est desservi par une servitude de passage d'une largeur de ${fmt(+D.srv||3.5,1)} m établie sur le lot ${O.name}`:`laisse le lot ${E.name} sans façade sur la voie`})()}. Aucune voie ni aucun espace commun n'est créé. Les lots sont raccordés aux réseaux existants sous la voie ; les limites définitives seront fixées par un géomètre-expert.`}
 function divEditorHTML(){const D=divS();const G=divGeom();return`<div class="am-it"><div class="am-h"><b>✂️ Division du terrain</b></div>
@@ -4021,14 +4040,14 @@ function feasibility(){const T=S.terrain,P=S.projet;const it=[];const K={};const
     // recul sur voie
     if(R.r1!=null&&D.dv!=null){const AR=Array.isArray(R.r1);const r1=AR?R.r1[1]:R.r1;const rd=AR?R.r1[0]:r1;if(r1>0&&D.dv+0.005<r1)K.r1={d:D.dv,r:r1};
       if(r1>0){const lv=D.dv+0.005<r1?(R.r1alt?'o':'r'):(AR&&D.dv+0.005<rd)?'o':'g';add(lv,`Recul sur la voie : ${fmt(D.dv)} m pour ${r1} m minimum`,R.r1alt&&D.dv+0.005<r1?'Possible seulement si vous vous alignez sur les constructions voisines : à justifier sur le plan de masse.':AR?(lv==='o'?`Si la voie est une route départementale, il faut ${rd} m : vérifiez le statut de la route.`:`${rd} m le long d'une route départementale.`):'',src)}}
-    if(R.r2!=null&&D.dl!=null&&pj!=='annexe'&&pj!=='carport'){const r2=R.r2==='H/2'?Math.max(R.r2min||3,(h.hE||0)/2):R.r2;const ok=D.dl+0.005>=r2||(R.r2lim&&D.dl<0.05);if(!ok)K.r2={d:D.dl,r:r2,lim:R.r2lim};add(ok?'g':'r',`Retrait des limites : ${fmt(D.dl)} m pour ${fmt(r2)} m minimum`,R.r2lim?'Implantation en limite également possible.':'',src)}
+    if(R.r2!=null&&D.dl!=null&&pj!=='annexe'&&pj!=='carport'){const r2=R.r2==='H/2'?Math.max(R.r2min||3,(h.hE||0)/2):R.r2;const bl=(D.pairs||[]).filter(x=>!x.e.voie&&(x.d<0.05?!R.r2lim:x.d+0.005<r2));const ok=!bl.length;const dd=ok?D.dl:Math.min(...bl.map(x=>x.d));if(!ok)K.r2={d:dd,r:r2,lim:R.r2lim};add(ok?'g':'r',`Retrait des limites : ${fmt(dd)} m pour ${fmt(r2)} m minimum`,R.r2lim?'Implantation en limite également possible.':'',src)}
     if(R.r3){let ne=null;try{ne=nearestExisting()}catch(e){}const isAn=pj==='annexe'||pj==='carport';const exempt=(R.r3an&&isAn)||(R.r3an20&&isAn&&sf.emprise<=20.05);
       if(ne&&ne.d>=0.1&&!exempt){const ok=ne.d+0.005>=R.r3;if(!ok)K.r3={d:ne.d,r:R.r3};add(ok?'g':'r',`Écart avec « ${ne.e.usage||'la construction voisine'} » : ${fmt(ne.d)} m pour ${R.r3} m minimum`,'Distance entre deux constructions non accolées sur le même terrain.',src)}}
     if(R.pt){const A=parcelArea();const tot=sf.emprise+exKept().reduce((a,e)=>a+exArea(e),0);const lib=A?100-tot/A*100:0;const ok=lib-R.pt>=15;add(ok?'g':'o',`Pleine terre : environ ${fmt(lib,0)} % libres pour ${R.pt} % minimum`,ok?'Estimation hors allées, terrasses et piscine : la marge est confortable.':'Estimation hors allées, terrasses et piscine : comptez précisément les surfaces imperméabilisées.',src)}}
   if(pj==='cloture'){let hm=0;try{hm=Math.max(0,...(S.clo||[]).map(c=>+c.h||0))}catch(e){}const ppri=it.some(x=>/prévention des risques/.test(x.t));if(hm)add(hm<=(ppri?1.2:1.8)+0.005?'g':'r',`Clôture : ${fmt(hm)} m pour ${ppri?'1,20':'1,80'} m maximum`,'1,50 m si mur plein sur la voie ; fil barbelé interdit.',src)}
   if(/^dp-(facade|toiture)/.test(pj))add('g','Travaux sur l\'existant admis','Respectez les règles d\'aspect de la zone (teintes, matériaux).',src);
   return feuOut(it,ref,K)}
-function feuOut(it,ref,K){const c=it.some(x=>x.l==='r')?'r':it.some(x=>x.l==='o')?'o':it.length?'g':'o';return{c,ref,pi:K?feuPistes(K,c):[],it:it.sort((a,b)=>'rog'.indexOf(a.l)-'rog'.indexOf(b.l)),t:c==='r'?'Ce projet n\'est pas autorisé en l\'état':c==='o'?'Faisable sous conditions — à vérifier':'Projet faisable selon les règles connues'}}
+function feuOut(it,ref,K){const c=it.some(x=>x.l==='r')?'r':it.some(x=>x.l==='o')?'o':it.length?'g':'o';return{c,ref,K:K||{},pi:K?feuPistes(K,c):[],it:it.sort((a,b)=>'rog'.indexOf(a.l)-'rog'.indexOf(b.l)),t:c==='r'?'Ce projet n\'est pas autorisé en l\'état':c==='o'?'Faisable sous conditions — à vérifier':'Projet faisable selon les règles connues'}}
 
 /* Pistes : solutions alternatives conformes au règlement (jamais de contournement illégal) */
 function feuPistes(K,c){const P=[];const add=(t,s,fix)=>P.push({t,s,fix});const sf=K.sf||{},R=K.R||{};const pj=K.pj;
@@ -4532,7 +4551,7 @@ function noticeWithAdds(html){const parts=html.split(/(?=<h[23]>)/);let out='';
   for(const part of parts){const m=part.match(/^<h([23])>([^<]*)/);out+=part;if(!m)continue;if(m[1]==='2'&&!/<p>/.test(part))continue;
     const key=m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);out+=naddBox(key)}
   out+=`<h2>3. Informations complémentaires</h2>${naddBox('libre')}`;return out}
-function noticePrint(h){if(!PRINTING)return h;const FB={'[bâties / agricoles / boisées]':'voisines','[infiltration / cuve de récupération]':'infiltration sur la parcelle'};
+function noticePrint(h){if(!PRINTING)return h;const FB={'[bâties / agricoles / boisées]':'voisines','[infiltration / cuve de récupération]':'infiltration sur la parcelle','[Décrire les clôtures et le traitement des limites.]':'Les limites du terrain conservent leur traitement actuel ; aucune clôture nouvelle n\'est prévue dans le cadre du présent projet.','[Décrire les espaces verts et les plantations prévues.]':'Les espaces libres de construction sont conservés en pleine terre et engazonnés.','[Décrire la végétation et les éléments paysagers du terrain.]':'Le terrain est en partie engazonné.'};
   return h.replace(/<span class="todo">(\[[^\]]*\])<\/span>/g,(m,t)=>FB[t]||'').replace(/Les abords sont constitués de parcelles voisines\./,'Le terrain est entouré de parcelles voisines.')}
 function noticeHTML(){
   const T=S.terrain,P=S.projet,h=heights(),sf=surfaces(),D=distances(),sl=slopeInfo();const A=parcelArea();const ve=voieMain();
@@ -4548,6 +4567,8 @@ function noticeHTML(){
   const natTxt={maison:`la construction d'une maison individuelle ${niv}${comb}`,extension:`l'extension ${niv}${comb} de la construction existante`,annexe:`la construction d'une annexe ${niv}${{garage:' à usage de garage',atelier:' à usage d\'atelier et de stockage',abri:' à usage d\'abri de jardin'}[P.usage]||''}`}[P.nature||'maison'];
   const demTxt=DM.length?`<p>Le projet prévoit la démolition de : ${DM.map(e=>`${esc((e.usage||'construction').toLowerCase())} (${fmt(exArea(e),0)} m² d'emprise${e.hauteur?`, ${fmt(+e.hauteur,1)} m de hauteur`:''})`).join(', ')}.${(()=>{const sD=DM.reduce((a,e)=>a+exArea(e),0),hD=Math.max(0,...DM.map(e=>+e.hauteur||0)),sf=surfaces(),hh=heights();
   return sD>1?` La nouvelle construction remplace ces volumes au même emplacement : ${fmt(sf.emprise,0)} m² d'emprise contre ${fmt(sD,0)} m² démolis${hD?`, et ${fmt(hh.hF,2)} m au faîtage contre ${fmt(hD,2)} m pour la plus haute construction démolie`:''}. ${hD&&hh.hF<hD?'Le projet est plus bas que les bâtiments qu\'il remplace et ':''}${sf.emprise<=sD?'n\'augmente pas l\'emprise bâtie sur le terrain ; ':''}il regroupe dans un seul volume, d'aspect homogène, des annexes vétustes. Les silhouettes des constructions démolies figurent en pointillé rouge sur les façades (PCMI5).`:''})()}</p>`:'';
+  const _lp=(D.pairs||[]).filter(q=>!q.e.voie&&q.d!=null),_lz=_lp.filter(q=>q.d<0.05),_lo=_lp.filter(q=>q.d>=0.05);
+  const limTxt=_lz.length?(_lo.length?`en limite séparative sur ${_lz.length>1?_lz.length+' côtés':'un côté'} et à ${fmt(Math.min(..._lo.map(q=>q.d)))} m au minimum des autres limites séparatives.`:'en limite séparative.'):`à ${fmt(D.dl)} m au minimum des limites séparatives.`;
   const exDistTxt=ne?(ne.d<0.1?` Elle est accolée à la construction existante (${esc((ne.e.usage||'').toLowerCase())}).`:` Elle est implantée à ${fmt(ne.d)} m de la construction existante la plus proche (${esc((ne.e.usage||'').toLowerCase())}).`):'';
   return`<h2>1. Présentation de l'état initial du terrain et de ses abords</h2>
 <p>Le terrain est situé ${esc(adresseTerrain()||'—')}${T.commune?` sur la commune de ${esc(T.commune)}`:''}. Il est cadastré ${esc(refs)}, pour une superficie totale de ${fmt(A,0)} m². ${T.zone&&T.zone.libelle!=='?'?`Il est classé en zone ${esc(T.zone.libelle)} du ${esc(T.zone.doc)}${T.zone.libelong?` (${esc(T.zone.libelong)})`:''}.`:'<span class="todo">[Préciser la zone du document d\'urbanisme.]</span>'}${esc(gpuNotice())}${risqueNotice()}</p>
@@ -4558,7 +4579,7 @@ function noticeHTML(){
 <p>${P.regrade?`Le terrain naturel est repris au droit de la construction pour former une plateforme${h.ok?` à la cote ${fmt(h.pl-P.hPlancher)} NGF`:''}, raccordée au terrain existant par des talus en pente douce.`:'Le projet conserve le terrain naturel.'} ${h.ok?`Le plancher du rez-de-chaussée est calé à la cote ${fmt(h.pl)} NGF, soit ${fmt(P.hPlancher)} m au-dessus du terrain naturel au point le plus haut de l'emprise.`:''} Les terrassements se limitent à l'emprise de la construction et de ses accès. Les terres excavées sont régalées sur le terrain.</p>
 <h3>b) Implantation, organisation, composition et volume des constructions</h3>
 ${demTxt}<p>Le projet consiste en ${natTxt}, de ${fmt(P.L)} m × ${fmt(P.W)} m, couverte par ${toitTxt}.${openPartText()}${DM.length&&DM.some(e=>{try{return polysOverlap(bldPoly(),exRing(e))}catch(_){return false}})?' La construction prend place sur l\'emprise libérée par les bâtiments démolis.':''}${(()=>{const W=wingsGeo().filter(g=>!g.clash);if(!W.length)return'';const sh=houseShape();const one=G=>`une aile ${G.nw===1?'de plain-pied':'en R+'+(G.nw-1)} de ${fmt(G.Ww)} m × ${fmt(G.Dw)} m${Math.abs(G.off)<0.05?' au milieu de':Math.abs(Math.abs(G.off)-(G.s.len-G.Ww)/2)<0.05?' à l\'extrémité de':' contre'} la ${sideName(G.s).toLowerCase()}, couverte ${G.flat?'d\'un toit plat':(G.hip?'de quatre pans (croupe)':'de deux pans')+(G.valley?' raccordés à la toiture principale par des noues':'')}`;return ` ${W.length>1?'Deux ailes lui sont accolées : ':'Lui est accolée '}${W.map(one).join(', et ')}, formant un plan ${sh==='H'?'en H':'en '+sh}.`})()} L'emprise au sol créée est de ${fmt(sf.emprise,1)} m² et la surface de plancher créée d'environ ${fmt(sf.sdp,1)} m²${sf.gar>0.5?` (le garage, d'environ ${fmt(sf.gar,1)} m², est une surface de stationnement non comptée dans la surface de plancher)`:''}.</p>
-<p>La construction est implantée ${D.dv!=null?`à ${fmt(D.dv)} m de l'alignement de la voie et `:''}à ${fmt(D.dl)} m au minimum des limites séparatives.${exDistTxt} Sa hauteur est de ${fmt(h.hE)} m à l'égout${P.toit!=='plat'?` et de ${fmt(h.hF)} m au faîtage`:''}, mesurée ${heights().refTxt}.</p>
+<p>La construction est implantée ${D.dv!=null?`à ${fmt(D.dv)} m de l'alignement de la voie et `:''}${limTxt}${exDistTxt} Sa hauteur est de ${fmt(h.hE)} m à l'égout${P.toit!=='plat'?` et de ${fmt(h.hF)} m au faîtage`:''}, mesurée ${heights().refTxt}.</p>
 <h3>c) Traitement des constructions, clôtures, végétation ou aménagements situés en limite de terrain</h3>
 <p>${P.cloture?esc(P.cloture):'<span class="todo">[Décrire les clôtures et le traitement des limites.]</span>'}</p>
 <h3>d) Matériaux et couleurs des constructions</h3>
@@ -5194,7 +5215,7 @@ function dpChecks(){const out=[];const add=(l,t,s='')=>out.push({lvl:l,t,s});con
   if(!T.parcels.length){add('bad','Aucune parcelle chargée','Recherchez l\'adresse du terrain.');return out}
   if(S.demo)add('warn','Données d\'exemple','Le terrain affiché est fictif. Chargez votre parcelle avant d\'imprimer.');
   if(m==='dp-arbres'){arbChecks(add);add(S.dem.nom?'ok':'warn','Identité du déclarant',S.dem.nom?'Renseignée.':'À compléter.');return out}
-  add('info',DMODES[m],'Formulaire : cerfa 16702*03. Instruction en principe en 1 mois (2 mois en secteur protégé).');protectCheck(add);risqueChecks(add);
+  add('info',m==='dp-pergola'?'Déclaration préalable — '+({veranda:'véranda',carport:'carport'}[(()=>{try{return pgTy(pergItem())}catch(e){return''}})()]||'pergola'):DMODES[m],'Formulaire : cerfa 16702*03. Instruction en principe en 1 mois (2 mois en secteur protégé).');protectCheck(add);risqueChecks(add);
   if(m==='dp-division')divChecks(add);
   if(m==='dp-pergola'){const a=pergItem();if(!a)add('bad','Aucune pergola','Ajoutez la pergola à l\'étape 03.');else{const e=polyArea(pergPoly(a));const d=amDists(a)[0];const ins=pergPoly(a).every(q=>inParcel(q,boundary().rings));
     add(ins?'ok':'bad',ins?`${pgNom(a)} entièrement sur le terrain`:`${pgNom(a)} : dépasse les limites du terrain`,'');add(e>40||(e>20&&!(a.adoss&&zoneUPLU()))?'bad':e<=5?'warn':'ok',`Emprise au sol de ${fmt(e,1)} m²`,pergSeuil(a));
@@ -6350,11 +6371,16 @@ function pergGeom(a){const L=clamp(+a.L||4,1,15),W=clamp(+a.W||3,1,8);
     return{x:p.x+u*B.U[0]+v*B.V[0],y:p.y+u*B.U[1]+v*B.V[1],rot:Math.atan2(nw[0],-nw[1])/D2R,L:Lc,W}}
   const c=a.x==null?pergDefaultPos(a):[a.x,a.y];return{x:c[0],y:c[1],rot:a.rot||0,L,W}}
 /* emplacement par défaut : contre la plus longue façade existante côté jardin, sinon isolée dans le jardin */
-function pergDefaultPos(a){const ex=exKept().map(exRing).filter(R=>R&&R.length>2);const ve=voieMain();
-  if(ex.length&&a.adoss!==false){const R=ex[0];const c=centroid(R);const vm=ve?[(ve.a[0]+ve.b[0])/2-c[0],(ve.a[1]+ve.b[1])/2-c[1]]:[0,0];const vl=Math.hypot(...vm)||1;let best=null;
-    for(let i=0;i<R.length;i++){const A=R[i],Bq=R[(i+1)%R.length];const d=[Bq[0]-A[0],Bq[1]-A[1]];const len=Math.hypot(...d);if(len<1.5)continue;let n=[d[1]/len,-d[0]/len];const m=[(A[0]+Bq[0])/2,(A[1]+Bq[1])/2];if((m[0]-c[0])*n[0]+(m[1]-c[1])*n[1]<0)n=[-n[0],-n[1]];
-      const sc=-(n[0]*vm[0]+n[1]*vm[1])/vl*3+Math.min(len,8)*0.3;if(!best||sc>best.sc)best={sc,m,n,len}}
-    if(best){const W=clamp(+a.W||3,1,8);a.rot=Math.atan2(best.n[0],-best.n[1])/D2R;if(+a.L>best.len)a.L=Math.max(1.5,Math.floor(best.len*2)/2);return[best.m[0]+best.n[0]*(W/2+0.02),best.m[1]+best.n[1]*(W/2+0.02)]}}
+function pergDefaultPos(a){const K=exKept();const hab=typeof feuHab==='function'?feuHab():null;const order=[...(hab?[hab]:[]),...K.filter(e=>e!==hab).sort((x,y)=>exArea(y)-exArea(x))];
+  const ex=order.map(exRing).filter(R=>R&&R.length>2);const ve=voieMain();const {rings}=boundary();
+  if(ex.length&&a.adoss!==false){const W=clamp(+a.W||3,1,8);let best=null;
+    /* chaque mur de chaque bâtiment (l'habitation d'abord) : l'ouvrage doit tenir dans le terrain sans toucher un autre bâtiment */
+    ex.forEach((R,bi)=>{const c=centroid(R);const vm=ve?[(ve.a[0]+ve.b[0])/2-c[0],(ve.a[1]+ve.b[1])/2-c[1]]:[0,0];const vl=Math.hypot(...vm)||1;
+      for(let i=0;i<R.length;i++){const A=R[i],Bq=R[(i+1)%R.length];const d=[Bq[0]-A[0],Bq[1]-A[1]];const len=Math.hypot(...d);if(len<1.5)continue;let n=[d[1]/len,-d[0]/len];const m=[(A[0]+Bq[0])/2,(A[1]+Bq[1])/2];if((m[0]-c[0])*n[0]+(m[1]-c[1])*n[1]<0)n=[-n[0],-n[1]];
+        const L=Math.min(+a.L||4,Math.max(1.5,Math.floor(len*2)/2));const rot=Math.atan2(n[0],-n[1])/D2R;const x=m[0]+n[0]*(W/2+0.02),y=m[1]+n[1]*(W/2+0.02);const P=rectAt({x,y,rot,L,W});
+        const inside=!rings.length||P.every(q=>inParcel(q,rings));const hit=ex.some((Q,j)=>j!==bi&&(P.some(q=>pip(q,Q))||Q.some(q=>pip(q,P))));
+        const sc=(inside&&!hit?1000:0)-bi*50-(n[0]*vm[0]+n[1]*vm[1])/vl*3+Math.min(len,8)*0.3+L*0.5;if(!best||sc>best.sc)best={sc,x,y,rot,L,ok:inside&&!hit}}});
+    if(best&&best.ok){a.rot=best.rot;a.L=best.L;return[best.x,best.y]}}
   const t={L:+a.L||4,W:+a.W||3,marg:0,plage:0.5};const c=defaultPoolPos(t);a.rot=t.rot||0;if(!ex.length)a.adoss=false;return c}
 function pergPoly(a,e=0){return rectAt(pergGeom(a),e)}
 function pergPosts(a){const g=pergGeom(a);const r=g.rot*D2R,U=[Math.cos(r),Math.sin(r)],V=[-Math.sin(r),Math.cos(r)];const sp=pgTy(a)==='veranda'?1.25:pgTy(a)==='carport'?3.2:4.2;const n=Math.max(2,Math.ceil(g.L/sp)+1);const vs=a.adoss?[-g.W/2+0.08]:[-g.W/2+0.08,g.W/2-0.08];const pts=[];
@@ -6556,11 +6582,11 @@ function poolSheet(sh){const a=poolItem();if(!a)return`<div class="draw"><div cl
 
 /* ================= Déclaration préalable : petite construction ou extension ================= */
 function formNeeded(){const p=S.projet,sf=surfaces(),TT=totals();const em=sf.emprise,cr=Math.max(em,sf.sdp+(sf.gar||0));
-  const z=S.terrain.zone;const zoneU=!!(z&&/^\s*U/i.test(z.libelle||'')&&/PLU/i.test(z.doc||''));const ext=p.nature==='extension';
+  const z=S.terrain.zone;const zoneU=!!(z&&/^\s*U/i.test(z.libelle||'')&&/PLU/i.test(z.doc||''));let ext=p.nature==='extension';if(!ext&&p.nature==='annexe'){try{const ne=nearestExisting();ext=!!(ne&&ne.d<0.1)}catch(e){}}
   if(cr<=5)return{f:'none',cr,why:`${fmt(cr,0)} m² créés : en principe aucune formalité (sauf secteur protégé). Une déclaration reste possible.`};
   if(cr<=20)return{f:'dp',cr,why:`${fmt(cr,0)} m² créés (20 m² au plus) : déclaration préalable.`};
-  if(ext&&zoneU&&cr<=40){if(TT.sdpTot>150)return{f:'pc',cr,why:`Extension de ${fmt(cr,0)} m² en zone urbaine, mais la surface totale après travaux dépasse 150 m² : permis de construire, avec architecte.`};return{f:'dp',cr,why:`Extension de ${fmt(cr,0)} m² en zone urbaine d'un PLU (40 m² au plus) : déclaration préalable.`}}
-  return{f:'pc',cr,why:ext&&cr<=40?`Extension de ${fmt(cr,0)} m² hors zone urbaine d'un PLU : permis de construire.`:`${fmt(cr,0)} m² créés (plus de 20 m²) : permis de construire.`}}
+  if(ext&&zoneU&&cr<=40){if(TT.sdpTot>150)return{f:'pc',cr,why:`Extension de ${fmt(cr,0)} m² en zone urbaine, mais la surface totale après travaux dépasse 150 m² : permis de construire, avec architecte.`};return{f:'dp',cr,why:`${p.nature==='extension'?'Extension':'Construction accolée à un bâtiment existant (donc une extension)'} de ${fmt(cr,0)} m² en zone urbaine d'un PLU (40 m² au plus) : déclaration préalable.`}}
+  return{f:'pc',cr,why:ext&&cr<=40?`Extension de ${fmt(cr,0)} m² hors zone urbaine d'un PLU : permis de construire.`:`${fmt(cr,0)} m² créés (plus de 20 m²) : permis de construire.${p.nature==='annexe'?(zoneU&&cr<=40&&exKept().length?' Astuce : réduite à 20 m², ou accolée à un bâtiment existant, une simple déclaration préalable suffirait.':' Astuce : réduite à 20 m², une simple déclaration préalable suffirait.'):''}`}}
 function autoForm(){if(S.dossier&&S.dossier.formForced)return;const m=mode();if(m!=='pc'&&m!=='dp-constr')return;const r=formNeeded();const want=r.f==='pc'?'pc':'dp-constr';if(want!==m){setMode(want);toast(want==='pc'?'Dossier passé en permis de construire : '+r.why:'Dossier passé en déclaration préalable : '+r.why,7000)}}
 function formCard(){const r=formNeeded();const m=mode();const forced=S.dossier&&S.dossier.formForced;
   return`<div class="wz-card ${r.f==='pc'?'':'ok'}"><b>${m==='pc'?'Permis de construire (cerfa 13406)':'Déclaration préalable (cerfa 16702)'}</b><span>${esc(r.why)}</span>
@@ -6702,7 +6728,7 @@ async function arbPhoto(id){const t=arbList().find(x=>x.id===id);if(!t)return;co
     const c=e.target.closest('[data-arbcam]');if(c){await arbPhoto(c.dataset.arbcam);after();return}
     if(e.target.closest('[data-arbhere]')){await arbAddHere();after();return}
     if(e.target.closest('[data-arbplan]')){PL.vegPreset='abat';await placeOnPlan();after()}})}
-function cerfaNum(){const m=mode();return m==='pc'?'13406':'16702'}
+function cerfaNum(){const m=mode();return m==='pc'?'13406':m==='dp-division'?'13702':'16702'}
 function verdictCard(){const v=protectVerdict();return`<div class="wz-card ${v.lvl==='ok'?'ok':v.lvl==='bad'?'bad':''}"><b>${esc(v.t)}</b>${esc(v.s)}</div>`}
 function protectCheck(add){const P=S.terrain.protect;if(!P||!P.ok)return;const m=mode();
   if(m==='dp-arbres')return;
@@ -6712,7 +6738,7 @@ function formCheck(add){const m=mode();if(m!=='pc'&&m!=='dp-constr')return;const
   if(want===m)add('info',m==='pc'?'Permis de construire (cerfa 13406)':'Déclaration préalable (cerfa 16702)',esc(r.why)+(r.f==='none'?' ':'')+' Seuils indicatifs : la mairie tranche en cas de doute.');
   else add('warn',m==='pc'?'Une déclaration préalable suffirait peut-être':'Ce projet relève sans doute du permis de construire',esc(r.why)+` <button class="btn sm" type="button" data-form="${want==='pc'?'pc':'dp'}">Passer en ${want==='pc'?'permis':'déclaration'}</button>`)}
 function arbChecks(add){const v=protectVerdict();add(v.lvl==='ok'?'ok':v.lvl==='bad'?'info':'warn',v.t,v.s);const L=arbList();
-  add(L.length?'ok':'bad',L.length?`${L.length} arbre${L.length>1?'s':''} à abattre`:'Aucun arbre','Ajoutez les arbres : au pied de l\'arbre avec le GPS, ou sur la vue aérienne.');
+  add(L.length?'ok':v.need===false?'warn':'bad',L.length?`${L.length} arbre${L.length>1?'s':''} à abattre`:'Aucun arbre','Ajoutez les arbres : au pied de l\'arbre avec le GPS, ou sur la vue aérienne.');
   const np=L.filter(t=>!t.photo).length;if(L.length)add(np?'warn':'ok',np?`${np} photo${np>1?'s':''} d'arbre manquante${np>1?'s':''}`:'Chaque arbre est photographié',np?'Prenez une photo de chaque arbre (DPC7).':'');
   const nl=L.filter(t=>!t.p).length;if(nl)add('bad',`${nl} arbre${nl>1?'s':''} sans position`,'Placez-le sur la vue aérienne.');
   const out=L.filter(t=>t.p&&!inParcel(toLocal(...t.p),boundary().rings)).length;if(out)add('warn',`${out} arbre${out>1?'s':''} hors du terrain`,'Un arbre du voisin ou du domaine public ne se coupe pas sans accord de son propriétaire.');
@@ -6994,17 +7020,31 @@ function implantExtension(){const e=exKept()[0];if(!e)return false;const R0=minR
   const best=[{n:b,half:R0.h/2},{n:[-b[0],-b[1]],half:R0.h/2},{n:a,half:R0.w/2},{n:[-a[0],-a[1]],half:R0.w/2}].map(C=>({C,s:score(C)})).sort((x,y)=>y.s-x.s)[0].C;
   put(best);S.wz.attach='S1';S.wz.front='S3';return true}
 /* cherche une place sur le terrain : dedans, sans toucher l'existant conservé, aux reculs du PLU si possible */
+/* points bloquants d'implantation : règles saisies (checks) + règles de zone connues (feasibility) */
+const FEU_EXTRA=/^(Écart avec|Le projet empiète|Le projet chevauche)/;
+function feuRed(re){try{const F=feasibility();return(F.it||[]).filter(x=>x.l==='r'&&(!re||re.test(x.t))).map(x=>({t:x.t,s:x.s||'',lvl:'bad'}))}catch(e){return[]}}
+function implIssues(){let out=[];try{out=checks().filter(c=>c.lvl==='bad'&&(IMPL_RE.test(c.t)||/^Annexe/.test(c.t)))}catch(e){}for(const x of feuRed(FEU_EXTRA))if(!out.some(o=>o.t===x.t))out.push(x);return out}
+/* tous les points bloquants (fin de l'assistant) */
+function allIssues(){let out=[];try{out=checks().filter(c=>c.lvl==='bad')}catch(e){}for(const x of feuRed(/^(?!Recul sur la voie|Retrait des limites|Hauteur|Emprise au sol)/))if(!out.some(o=>o.t===x.t))out.push(x);return out}
+function zoneGap(){try{const F=feasibility();const R=F.K&&F.K.R;if(!R||!R.r3)return 0;const pj=feuProjet();const isAn=pj==='annexe'||pj==='carport';if((R.r3an&&isAn)||(R.r3an20&&isAn&&surfaces().emprise<=20.05))return 0;return+R.r3}catch(e){return 0}}
 function implantOverlap(){const B=bldPoly();return exKept().some(e=>polysOverlap(B,exRing(e)))}
 function findFreeSpot(){const p=S.projet,R=S.regles,{rings,E}=boundary();if(!rings.length)return false;
   const X0={x:p.x,y:p.y,rot:p.rot};const xs=rings.flat().map(q=>q[0]),ys=rings.flat().map(q=>q[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const step=Math.max(0.5,Math.min(1.5,Math.max(x1-x0,y1-y0)/45));
   const EX=exKept().map(exRing);const dv=+R.reculVoie||0,dl=+R.reculLim||0;const vE=E.filter(e=>e.voie),lE=E.filter(e=>!e.voie);
   const dmin=(B,L)=>{let d=1e9;for(const c of B)for(const e of L)d=Math.min(d,pSeg(c,e.a,e.b).d);for(const e of L)for(const q of[e.a,e.b])if(pip(q,B))d=0;return d};
-  const dEx=B=>{let d=1e9;for(const r of EX){if(polysOverlap(B,r))return 0;for(const c of B)for(let i=0;i<r.length;i++)d=Math.min(d,pSeg(c,r[i],r[(i+1)%r.length]).d)}return d};
-  let best=null;for(const rot of[X0.rot,X0.rot+90])for(let x=x0;x<=x1;x+=step)for(let y=y0;y<=y1;y+=step){p.x=x;p.y=y;p.rot=rot;const B=bldPoly();
-    if(!B.every(c=>inParcel(c,rings)))continue;const de=dEx(B);if(de<=0)continue;const ddv=vE.length?dmin(B,vE):dv,ddl=lE.length?dmin(B,lE):dl;
-    const lvl=(ddv>=dv-0.05?2:0)+(ddl>=dl-0.05?1:0);const sc=lvl*1000-(vE.length?Math.abs(ddv-Math.max(dv,5)):0)*2+Math.min(de,6)*3+(rot===X0.rot?4:0);
-    if(!best||sc>best.sc)best={sc,x,y,rot}}
+  let exV=null;const dEx=B=>{let d=1e9;exV=null;for(const r of EX){if(polysOverlap(B,r))return 0;for(const c of B)for(let i=0;i<r.length;i++){const q=pSeg(c,r[i],r[(i+1)%r.length]);if(q.d<d){d=q.d;exV=[q.q[0]-c[0],q.q[1]-c[1]]}}
+    for(const c of r)for(let i=0;i<B.length;i++){const q=pSeg(c,B[i],B[(i+1)%B.length]);if(q.d<d){d=q.d;exV=[c[0]-q.q[0],c[1]-q.q[1]]}}}return d};
+  const sideOk=B=>lE.every(e=>!limBad(dmin(B,[e]),R));const gapMin=Math.max(3,zoneGap());
+  let best=null;const tryAt=(x,y,rot,bonus)=>{p.x=x;p.y=y;p.rot=rot;const B=bldPoly();
+    if(!B.every(c=>inParcel(c,rings)))return null;const de=dEx(B);if(de<=0)return null;const ddv=vE.length?dmin(B,vE):dv;const sOk=sideOk(B);
+    const lvl=(ddv>=dv-0.05?2:0)+(sOk?1:0);const sc=lvl*1000-(de>=0.1&&de<gapMin?600:0)-(vE.length?Math.abs(ddv-Math.max(dv,5)):0)*2+Math.min(de,6)*3+(rot===X0.rot?4:0)+bonus;
+    if(!best||sc>best.sc)best={sc,x,y,rot};return{B,sOk,de,v:exV}};
+  for(const rot of[X0.rot,X0.rot+90])for(let x=x0;x<=x1;x+=step)for(let y=y0;y<=y1;y+=step){const r=tryAt(x,y,rot,0);
+    if(r&&!r.sOk&&R.limiteOk)for(const e of lE){const d=dmin(r.B,[e]);if(d>=0.05&&d<dl&&e.n){const k=d-0.02;tryAt(x+e.n[0]*k,y+e.n[1]*k,rot,-1)}}
+    /* trop près d'un bâtiment existant : essayer de l'accoler (la règle d'écart ne vise que les constructions séparées) */
+    if(r&&r.v&&r.de>=0.1&&r.de<gapMin){const L=Math.hypot(...r.v)||1,k=(r.de-0.03)/L;const r2=tryAt(x+r.v[0]*k,y+r.v[1]*k,rot,-60);
+      if(r2&&!r2.sOk&&R.limiteOk)for(const e of lE){const d=dmin(r2.B,[e]);if(d>=0.05&&d<dl&&e.n){const kk=d-0.02;tryAt(x+r.v[0]*k+e.n[0]*kk,y+r.v[1]*k+e.n[1]*kk,rot,-61)}}}}
   if(!best){Object.assign(p,X0);return false}p.x=best.x;p.y=best.y;p.rot=best.rot;normRot();return true}
 /* annexe : abaisse le plancher puis la hauteur sous plafond pour tenir dans la hauteur max. du PLU */
 function fitAnnexH(){const p=S.projet,R=S.regles;if(p.nature!=='annexe'||!(+R.annexeH))return;const lim=+R.annexeH;
@@ -7013,8 +7053,11 @@ function autoImplant(){const R=S.regles;if(isPergMode()){pergModeInit();return}i
   const dv=Math.max(+R.reculVoie||0,wzKind()==='garage'?1:5);placeFront(dv);
   const {rings}=boundary();const ok=()=>bldPoly().every(c=>inParcel(c,rings));
   if(!ok()){for(const d of[dv+2,dv+4,dv+6,3])if((placeFront(d),ok()))break}
-  if(!ok())centerBuilding();if(!ok()||implantOverlap())findFreeSpot();fitAnnexH();S.projet.parkX=null;S.projet.parkY=null}
-function wzDefaults(){const w=wzState();if(w.kind==='arbre')return;if(w.kind==='division'){if(mode()!=='dp-division')setMode('dp-division');return}if(w.kind==='pergola'||w.kind==='carport'||w.kind==='veranda'){const p0=pergItem();if(p0&&pgTy(p0)!==w.kind){p0.ty=w.kind;p0.toit=Object.keys(PG_TOITS[w.kind])[0]}if(mode()!=='dp-pergola')setMode('dp-pergola');else pergModeInit();return}if(w.kind==='piscine'){if(mode()!=='dp-piscine')setMode('dp-piscine');if(!poolItem())amList().push(newPool());poolSync();const a=poolItem();const c=defaultPoolPos(a);S.projet.x=c[0];S.projet.y=c[1];S.projet.rot=a.rot||0;return}if(w.kind==='portail'){if(!S.clo.some(c=>c.kind==='portail'))addClo('portail',true);return}
+  if(!ok())centerBuilding();if(!ok()||implantOverlap())findFreeSpot();
+  const nb=()=>{try{const ne=nearestExisting();return implIssues().length*10+(ne&&ne.d>=0.1&&ne.d<3?1:0)}catch(e){return 0}};const n0=nb();
+  if(n0){const P=S.projet,X={x:P.x,y:P.y,rot:P.rot};if(!findFreeSpot()||nb()>=n0)Object.assign(P,X)}
+  fitAnnexH();S.projet.parkX=null;S.projet.parkY=null}
+function wzDefaults(){const w=wzState();if(w.kind==='arbre')return;if(w.kind==='division'){if(mode()!=='dp-division')setMode('dp-division');const D=divS();if(!D.user&&!D.autoDone){D.autoDone=true;divAuto()}return}if(w.kind==='pergola'||w.kind==='carport'||w.kind==='veranda'){const p0=pergItem();if(p0&&pgTy(p0)!==w.kind){p0.ty=w.kind;p0.toit=Object.keys(PG_TOITS[w.kind])[0]}if(mode()!=='dp-pergola')setMode('dp-pergola');else pergModeInit();return}if(w.kind==='piscine'){if(mode()!=='dp-piscine')setMode('dp-piscine');if(!poolItem())amList().push(newPool());poolSync();const a=poolItem();const c=defaultPoolPos(a);S.projet.x=c[0];S.projet.y=c[1];S.projet.rot=a.rot||0;return}if(w.kind==='portail'){if(!S.clo.some(c=>c.kind==='portail'))addClo('portail',true);return}
   sizeFromSurface();wzApplyStyle();if(!(S.onsite&&S.onsite.placed))autoImplant();autoOuvertures();autoForm()}
 /* lecture automatique du règlement pour proposer les règles */
 async function wzReadPLU(){const z=S.terrain.zone;const url=reglementUrl(z);if(!url||WZ.pluBusy)return;WZ.pluBusy=true;WZ.plu={busy:true,msg:'Lecture du règlement du PLU…'};wzRender();
@@ -7037,7 +7080,7 @@ function wzCanNext(){if(wzKey()==='terrain')return!S.demo&&S.terrain.parcels.len
 const isTouch=()=>matchMedia('(pointer:coarse)').matches;
 function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const keys=wzKeys();const st=WZ.step,k=keys[st],w=wzState(),p=S.projet,T=S.terrain;const port=w.kind==='portail';
   $('#wzSteps').innerHTML=keys.map((n,i)=>`<span class="${i<st?'done':i===st?'on':''}" title="${esc(WDEF[n])}"></span>`).join('');
-  const ttl=k==='maison'&&w.kind==='extension'?'Votre extension':k==='garage'&&w.kind==='abri'?'Votre abri':WDEF[k];$('#wzTitle').textContent=st?`${st}. ${k==='fin'&&checks().some(c=>c.lvl==='bad')?'Presque prêt':ttl}`:ttl;$('#wzTime').textContent=wzTime();
+  const ttl=k==='maison'&&w.kind==='extension'?'Votre extension':k==='garage'&&w.kind==='abri'?'Votre abri':WDEF[k];$('#wzTitle').textContent=st?`${st}. ${k==='fin'&&allIssues().length?'Presque prêt':ttl}`:ttl;$('#wzTime').textContent=wzTime();
   let h='';
   if(k==='welcome'){const K=[['maison','home','Une maison','Permis de construire'],['extension','extension','Une extension','Agrandir une maison existante : permis ou déclaration selon la surface'],['garage','garage','Un garage, un atelier','Garage, atelier, hangar, avec ou sans partie ouverte : permis ou déclaration selon la surface'],['abri','shed','Un abri de jardin','Abri, local technique, cabanon : déclaration préalable le plus souvent'],['piscine','pool','Une piscine','Bassin de 10 à 100 m² : déclaration préalable'],['pergola','pergola','Une pergola','Adossée à la maison ou isolée : déclaration préalable le plus souvent'],['veranda','veranda','Une véranda','Pièce vitrée accolée à la maison : DP jusqu\'à 20 m² (40 m² en zone U)'],['carport','carport','Un carport','Abri ouvert pour voiture : déclaration préalable le plus souvent'],['portail','gate','Un portail','Déclaration préalable, cerfa 16702'],['division','scissors','Diviser mon terrain','Détacher un lot à bâtir : déclaration préalable de division'],['arbre','tree','Couper un arbre','Vérifie si une déclaration est nécessaire et la prépare']];
     h=`<div class="wz-hero"><h3>Votre dossier en 10 minutes</h3><p>Sur place avec votre téléphone, c'est encore plus rapide : la position GPS trouve la parcelle, et vous placez le projet en touchant une photo.</p></div>
@@ -7058,7 +7101,7 @@ function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const 
     ${w.kind==='abri'?`<label class="f">Surface de l'abri : <b id="wzSurfV">${w.asurf} m²</b><input type="range" min="3" max="40" step="1" id="wzSurf" value="${w.asurf}"></label>${wzStylesHTML()}`:gHTML()}
     </div><div class="wz-prev">${wzPreview3d()}${w.kind==='abri'?`<p class="hint">${fmt(p.L,1)} × ${fmt(p.W,1)} m · emprise ${fmt(em,0)} m²</p>`:''}</div></div>
     ${wzSeuil(em,w.kind)}${wzExHTML()}`}
-  if(k==='division'){divS();h=`<div class="wz-split"><div>${divEditorHTML()}<div class="wz-card"><span class="hint">Déplacez la limite avec les curseurs : le plan se met à jour. Un géomètre-expert fixera ensuite les limites exactes.</span></div></div><div class="wz-prev wz-masse">${wzMasse()}</div></div>`}
+  if(k==='division'){divS();const bad=divBad();const wl=[];divChecks((l,t,d)=>{if(l==='warn'&&/^Le lot B/.test(t))wl.push({t,d})});h=`<div class="wz-split"><div><div class="wz-rules ${bad.length||wl.length?'bad':'ok'}">${!bad.length&&wl.length?`<b>⚠ ${esc(wl[0].t)}</b><span class="hint">${esc(wl[0].d)} C'est la meilleure découpe possible sur ce terrain : demandez conseil à un géomètre-expert avant d'aller plus loin.</span>`:bad.length?`<b>⚠ ${bad.length===1?'Un point à corriger':bad.length+' points à corriger'}</b>${bad.map(c=>`<span class="hint">• ${plainTxt(c.t)}</span>`).join('')}<div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="wzDivFix">✨ Chercher la meilleure découpe</button></div>`:'<b>✓ Cette découpe respecte les règles que l\'application sait vérifier</b><span class="hint">Chaque lot touche la rue et les constructions gardent leurs distances.</span>'}</div>${divEditorHTML()}<div class="wz-card"><span class="hint">Déplacez la limite avec les curseurs : le plan se met à jour. Un géomètre-expert fixera ensuite les limites exactes.</span></div></div><div class="wz-prev wz-masse">${wzMasse()}</div></div>`}
   if(k==='pergola'){if(!pergItem())pergModeInit();poolSync();const a=pergItem();h=`<div class="wz-split"><div>${amEditorHTML({hint:false,abords:false,only:'pergola'})}<div class="wz-card"><b>${esc(pergSeuil(a))}</b><span class="hint">Une pergola ouverte sur ses côtés ne crée pas de surface de plancher. Fermée par des parois vitrées, elle devient une véranda (autre démarche).</span></div></div><div class="wz-prev wz-masse">${wzMasse()}</div></div>`}
   if(k==='piscine'){if(!poolItem()){amList().push(newPool())}poolSync();h=`<div class="wz-split"><div>${amEditorHTML({hint:false})}<div class="wz-card">${poolSeuil()?`<b>${esc(poolSeuil())}</b>`:''}<span class="hint">Les terrasses accolées à une maison se déclarent avec le permis ou la déclaration de la maison (mode complet).</span></div></div><div class="wz-prev wz-masse">${wzMasse()}</div></div>`}
   if(k==='portail'){const c=S.clo.find(o=>o.kind==='portail')||{};h=`<div class="wz-split"><div>
@@ -7088,10 +7131,12 @@ function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const 
       h=`<div class="wz-split"><div>${cam}${l?`<label class="f">Limite<select id="wzPL">${L.map((e,j)=>`<option value="${j}"${e===l?' selected':''}>${esc(edgeLabel(e))} · ${fmt(e.len,1)} m</option>`).join('')}</select></label>
         <label class="f">Position le long de la limite : <b id="wzPPv">${fmt(c.pos,1)} m</b><input type="range" id="wzPP" min="0" max="${l.len.toFixed(1)}" step="0.1" value="${c.pos}"></label>`:''}
         <div class="grid2">${f('hClo','Hauteur max. des clôtures','m')}</div></div><div class="wz-prev wz-masse">${wzMasse()}</div></div>`}
-    else{const bad=checks().filter(c=>c.lvl==='bad'&&(IMPL_RE.test(c.t)||/^Annexe/.test(c.t)));const noV=!voieMain()&&limits().length;const qui={extension:'L\'extension',abri:'L\'abri',garage:'Le garage',piscine:'La piscine',pergola:'La pergola',carport:'Le carport',veranda:'La véranda'}[wzKind()]||'La maison';
+    else{const bad=implIssues();const noV=!voieMain()&&limits().length;const qui={extension:'L\'extension',abri:'L\'abri',garage:'Le garage',piscine:'La piscine',pergola:'La pergola',carport:'Le carport',veranda:'La véranda'}[wzKind()]||'La maison';
       h=`<div class="wz-split"><div>
       ${noV?`<div class="wz-card bad"><b>De quel côté est la rue ?</b>Choisissez le bord du terrain qui donne sur la rue (ou sur le chemin d'accès). Aidez-vous du plan du terrain (la flèche N indique le nord).<div class="btns" style="margin-top:8px">${limits().map((l,j)=>`<button class="btn sm" type="button" data-wzvoie="${j}">${esc(edgeLabel(l).replace(/^Limite /,'Côté ').toLowerCase().replace(/^c/,'C'))} · ${fmt(l.len,0)} m</button>`).join('')}</div></div>`:''}
-      <div class="wz-rules ${bad.length?'bad':'ok'}">${bad.length?`<b>⚠ ${bad.length===1?'Un point à corriger':bad.length+' points à corriger'}</b>${bad.map(c=>`<span class="hint">• ${plainTxt(c.t)}</span>`).join('')}<div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="wzFix">✨ Corriger pour moi</button></div>`:`<b>✓ C'est bon : ${qui.toLowerCase()} respecte les règles de votre commune</b><span class="hint">${qui} est placé${/^La /.test(qui)?'e':''} automatiquement sur votre terrain${voieMain()?`, à ${fmt(+S.regles.reculVoie||0,0)} m au moins de la rue`:''}${+S.regles.reculLim?` et ${fmt(+S.regles.reculLim,0)} m au moins des voisins`:''}. Vous n'avez rien à faire de plus ici.</span>`}</div>
+      <div class="wz-rules ${bad.length?'bad':'ok'}">${bad.length?`<b>⚠ ${bad.length===1?'Un point à corriger':bad.length+' points à corriger'}</b>${bad.map(c=>`<span class="hint">• ${plainTxt(c.t)}</span>`).join('')}<div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="wzFix">✨ Corriger pour moi</button></div>`:`<b>✓ C'est bon : ${qui.toLowerCase()} respecte les règles d'implantation connues</b><span class="hint">${(()=>{let D={};try{D=distances()}catch(e){}const lim=(D.pairs||[]).some(x=>!x.e.voie&&x.d<0.05);const far=(D.pairs||[]).filter(x=>!x.e.voie&&x.d>=0.05).map(x=>x.d);const ne=(()=>{try{return nearestExisting()}catch(e){return null}})();
+        const parts=[];if(voieMain()&&D.dv!=null)parts.push(`à ${fmt(D.dv,1)} m de la rue`);if(lim)parts.push(`collé${/^La /.test(qui)?'e':''} à une limite (autorisé ici)`);if(far.length)parts.push(`à ${fmt(Math.min(...far),1)} m ${lim?'de l\'autre voisin':'des voisins'}`);if(ne&&ne.d<0.1)parts.push(`accolé${/^La /.test(qui)?'e':''} à la construction existante`);
+        return`${qui} est placé${/^La /.test(qui)?'e':''} automatiquement${parts.length?' : '+parts.join(', '):''}. Vous pouvez ${/^La /.test(qui)?'la':'le'} déplacer si vous préférez un autre endroit.`})()}</span>`}</div>
       ${cam}
       <details class="pl-adv"><summary>Voir ou modifier les règles (avancé)</summary>${pluBox}<div class="grid2">${f('reculVoie','Distance minimale à la rue','m')}${f('reculLim','Distance minimale aux voisins','m')}${f('hMax','Hauteur maximale','m')}${f('ces','Part du terrain que l\'on peut bâtir','%')}</div>
       <div id="wzChk">${wzChecksMini()}</div></details></div><div class="wz-prev wz-masse">${wzMasse()}</div></div>`}}
@@ -7133,20 +7178,21 @@ function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const 
       ${i('adresse','Adresse','text','autocomplete="street-address"')}<div class="grid2">${i('cp','Code postal','text','autocomplete="postal-code"')}${i('ville','Localité','text','autocomplete="address-level2"')}</div>${i('email','Courriel','email','autocomplete="email"')}
       <details class="pl-adv"${S.meta.auteur||S.meta.logo?' open':''}><summary>Vous préparez le dossier pour quelqu'un ? (cartouche)</summary><label class="f">Dossier établi par<input type="text" data-b="meta.auteur" value="${esc(S.meta.auteur||'')}" placeholder="ex. Atelier Le Dreau — 06 12 34 56 78"></label><div class="btns"><label class="btn sm">${S.meta.logo?'Changer le logo':'Ajouter un logo'}<input type="file" accept="image/*" data-logo hidden></label>${S.meta.logo?'<button class="btn sm" type="button" data-logodel>Retirer le logo</button>':''}</div></details>`}
   if(k==='arbres'){const P=S.terrain.protect;h=`${verdictCard()}<p class="hint">${P&&P.ok&&!protectVerdict().need?'Vous pouvez quand même préparer le dossier : utile si la mairie vous le demande.':'Ajoutez chaque arbre à abattre : sur place au pied de l\'arbre, ou en le touchant sur la vue aérienne. Puis prenez-le en photo.'}</p><div id="arbEditorW">${arbEditorHTML()}</div>`}
-  if(k==='fin'){const C=checks();const nb=C.filter(c=>c.lvl==='bad'),nw=C.filter(c=>c.lvl==='warn'&&!/sauvegarde/i.test(c.t));const sh=activeSheets();const re2020=mode()==='pc'&&S.projet.nature!=='annexe',spanc=S.projet.assain==='individuel'&&!noBuild();
-    h=`<div class="wz-card ${nb.length?'bad':'ok'}"><b>${nb.length?`${nb.length===1?'Un point':nb.length+' points'} à corriger avant de déposer`:'✓ Votre dossier est prêt'}</b>${nb.length?'Sans correction, la mairie refusera probablement le dossier. Revenez à l\'étape concernée avec « Précédent ».':'Le projet respecte les règles que l\'application sait vérifier.'+(sh.some(x=>!sheetReady(x.id))?' Il manque encore des photos : une vue de principe les remplace en attendant. Ajoutez-les sur place, à l\'étape « Photos ».':'')}</div>
+  if(k==='fin'){const C=checks();const kd=wzKind();const arbFree=kd==='arbre'&&(()=>{try{return protectVerdict().need===false}catch(e){return false}})();
+    const nb=allIssues().filter(c=>!(arbFree&&/^Aucun arbre/.test(c.t))),nw=C.filter(c=>c.lvl==='warn'&&!/sauvegarde/i.test(c.t));const sh=activeSheets();const re2020=mode()==='pc'&&S.projet.nature!=='annexe',spanc=S.projet.assain==='individuel'&&!noBuild();
+    h=`<div class="wz-card ${nb.length?'bad':'ok'}"><b>${nb.length?`${nb.length===1?'Un point':nb.length+' points'} à corriger avant de déposer`:arbFree?'✓ En principe, pas de déclaration à faire':'✓ Votre dossier est prêt'}</b>${arbFree&&!nb.length?'Aucun espace boisé classé, élément protégé ni secteur patrimonial ne touche le terrain. Vous pouvez couper l\'arbre sans dossier d\'urbanisme. Restent les règles de voisinage et, en lotissement, son règlement. Si la mairie demande quand même une déclaration, le dossier ci-dessous est prêt à remplir.':nb.length?'Sans correction, la mairie refusera probablement le dossier. Revenez à l\'étape concernée avec « Précédent ».':'Le projet respecte les règles que l\'application sait vérifier.'+(sh.some(x=>!sheetReady(x.id))?' Il manque encore des photos : une vue de principe les remplace en attendant. Ajoutez-les sur place, à l\'étape « Photos ».':'')}</div>
       ${nb.map(c=>`<div class="ck bad"><div class="ic">×</div><div><b>${plainTxt(c.t)}</b><span>${plainTxt(c.s)}</span></div></div>`).join('')}
-      <div class="btns wz-final" id="wzFinal"><button class="btn primary" type="button" id="wzPrint">1. Télécharger le dossier (PDF)</button><button class="btn" type="button" id="wzCerfa">2. Formulaire officiel déjà rempli (cerfa)</button><button class="btn" type="button" id="wzSaveP">💾 Garder une copie du projet</button></div>
+      <div class="btns wz-final" id="wzFinal"><button class="btn ${arbFree&&!arbList().length?'':'primary'}" type="button" id="wzPrint">1. Télécharger le dossier (PDF)</button><button class="btn" type="button" id="wzCerfa">2. Formulaire officiel déjà rempli (cerfa)</button><button class="btn" type="button" id="wzSaveP">💾 Garder une copie du projet</button></div>
       ${re2020||spanc?`<div class="wz-card"><b>📎 À ajouter vous-même au dossier</b>${re2020?'<div>• <strong>L\'attestation RE2020</strong> (pièce PCMI14-1) : elle prouve que la maison respecte les règles d\'isolation et d\'énergie. Elle est obligatoire pour une maison neuve. Un bureau d\'études thermiques (ou votre constructeur) l\'établit à partir de vos plans : demandez-la tôt.</div>':''}${spanc?'<div>• <strong>L\'attestation du SPANC</strong> : le service qui contrôle les fosses septiques valide votre installation. Demandez ses coordonnées à la mairie.</div>':''}</div>`:''}
-      ${nextStepsHTML(nb.length)}
-      ${i3dCardHTML()}
+      ${arbFree&&!arbList().length?'':nextStepsHTML(nb.length)}
+      ${kd==='arbre'||kd==='division'?'':i3dCardHTML()}
       <details class="pl-adv"><summary>Plus d'options : dépôt en ligne, planches, points à vérifier${nw.length?` (${nw.length})`:''}</summary>
       <div class="btns wz-final"><button class="btn" type="button" id="wzZip">Fichiers séparés pour le dépôt en ligne</button><button class="btn" type="button" id="wzSee">Voir les planches</button></div>
       ${nw.slice(0,8).map(c=>`<div class="ck ${c.lvl}"><div class="ic">!</div><div><b>${plainTxt(c.t)}</b><span>${plainTxt(c.s)}</span></div></div>`).join('')}
       <p class="hint">Pièces du dossier : en vert, prêtes ; en orange, il manque quelque chose (souvent une photo).</p>
       <div class="wz-pieces">${sh.map(s=>`<span class="${sheetReady(s.id)?'ok':'warn'}" title="${esc(s.code)}">${esc(sheetShort(s))}</span>`).join('')}</div></details>
       
-      ${mode()==='dp-arbres'?verdictCard():''}`}
+      ${mode()==='dp-arbres'&&!arbFree?verdictCard():''}`}
   $('#wzBody').innerHTML=h;
   $('#wzPrev').hidden=st===0;$('#wzNext').hidden=false;$('#wzNext').textContent=st===0?'Commencer':st===keys.length-1?'Terminé ✓':'Continuer';$('#wzNext').disabled=!wzCanNext();
   wzBind()}
@@ -7182,7 +7228,7 @@ function wzBind(){const k=wzKey(),w=wzState();
   if(k==='implant'){const g=$('#wzPluGo');if(g)g.onclick=wzReadPLU;const a=$('#wzPluApply');if(a)a.onclick=()=>{Object.assign(S.regles,WZ.plu.found);if(!(S.onsite&&S.onsite.placed))autoImplant();save();wzRender();toast('Règles appliquées.')};
     const pb=$('#wzPlace');if(pb)pb.onclick=()=>{autoImplant();if(S.onsite)S.onsite.placed=false;save();wzRender()};
     const fx=$('#wzFix');if(fx)fx.onclick=()=>{autoImplant();fitAnnexH();if(S.onsite)S.onsite.placed=false;if(!w.ouvEdited)autoOuvertures();autoForm();save();wzRender();
-      const left=checks().filter(c=>c.lvl==='bad'&&IMPL_RE.test(c.t));toast(left.length?'Impossible de tout respecter sur ce terrain : réduisez la surface à l\'étape « Votre maison », ou demandez conseil au service urbanisme de la mairie.':'C\'est corrigé ✓')};
+      const left=implIssues();toast(left.length?'Impossible de tout respecter sur ce terrain : réduisez la surface à l\'étape « Votre maison », ou demandez conseil au service urbanisme de la mairie.':'C\'est corrigé ✓')};
     $$('[data-wzvoie]').forEach(b=>b.onclick=()=>{const l=limits()[+b.dataset.wzvoie];if(!l)return;S.terrain.voie=[toLL(...l.mid)];if(!(S.onsite&&S.onsite.placed))autoImplant();if(!w.ouvEdited)autoOuvertures();autoForm();save();wzRender();toast('Rue enregistrée ✓')});
     $$('#wzBody [data-b^="regles."]').forEach(i=>i.addEventListener('change',()=>setTimeout(wzRefresh,120)));
     $('#wzHere').onclick=async()=>{await onsiteHere();save();wzRender()};$('#wzPlan').onclick=async()=>{await placeOnPlan();save();wzRender()};
@@ -7195,6 +7241,7 @@ function wzBind(){const k=wzKey(),w=wzState();
     $$('[data-wzcam]').forEach(b=>b.onclick=async()=>{const kk=b.dataset.wzcam;await onsitePhoto(kk);wzRender()});
     $$('[data-wzshot]').forEach(b=>b.onclick=async()=>{await arOpen(b.dataset.wzshot);if(!$('#wiz').hidden)wzRender()});
     $$('[data-wzshotf]').forEach(inp=>inp.onchange=async()=>{const k=inp.dataset.wzshotf;const f=inp.files[0];inp.value='';if(!f)return;i3dOpen(k);I3.k=k;await i3dImport(f)})}
+  if(k==='division'){const b=$('#wzDivFix');if(b)b.onclick=()=>{const ok=divAuto();divS().user=false;save();renderAll();wzRender();toast(ok?'C\'est corrigé ✓':'Aucune découpe ne respecte toutes les règles sur ce terrain : la meilleure possible est affichée. Une servitude de passage (réglages ci-dessous) ou l\'avis d\'un géomètre-expert peut débloquer la situation.',9000)}}
   if(k==='vous'){const b=$('#wzSave2');if(b)b.onclick=()=>{$('#bSave').click();setTimeout(()=>wzRender(),800)}}
   if(k==='abords')$$('[data-ab]').forEach(b=>b.onclick=()=>{const A=wzAb();const key=b.dataset.ab,v=b.dataset.v;if(b.dataset.m==='1'){const L=A[key]||[];A[key]=L.includes(v)?L.filter(x=>x!==v):[...L,v]}else A[key]=A[key]===v?null:v;abApply();save();wzRender()});
   if(k==='fin'){const ib=$('#wzI3d');if(ib)ib.onclick=()=>{wzClose();i3dOpen()};const ab=$('#wzAr');if(ab)ab.onclick=async()=>{await arOpen('shot');if(!$('#wiz').hidden)wzRender()};$('#wzPrint').onclick=()=>pdfDossier();$('#wzCerfa').onclick=()=>cerfaRempli();$('#wzZip').onclick=()=>zipDepot();$('#wzSee').onclick=()=>{wzClose();if(isMobile())setView('sheets');goTab('pcmi2')};$('#wzSaveP').onclick=()=>$('#bSave').click()}}
