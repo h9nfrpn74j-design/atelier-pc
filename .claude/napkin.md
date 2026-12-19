@@ -83,3 +83,11 @@
   À faire à la place : lui donner un lien `#regler:` ou les valeurs à saisir.
 - [2026-11-27] Interface : sections très séparées, liserés rouges, rien qui flotte sur le plan
   À faire à la place : un cadre titré par section, outils dans une barre au-dessus du plan.
+
+## Calage photo guidé (v30)
+- Import photo (assistant ou éditeur) → `calStart` : 3 repères = pieds d'angles de maisons BD TOPO (`ctxBuildings`, 130 m) montrés sur un mini-plan ; l'utilisateur glisse un rond jaune (déplacement relatif + loupe ×3), `calSolve` (Gauss-Newton x,y,cap,inclinaison,+focale si pas d'EXIF ; a priori GPS 0,6/acc).
+- Focale : EXIF FocalLengthIn35mm, convention diagonale (côté long = 43,27·a/√(1+a²)). `pose.fov` = angle sur le côté long.
+- Calage automatique par contours ABANDONNÉ : la vérité scorait moins bien que des poses fausses (BD TOPO ±2,5 m, photos réelles bruitées).
+- Banc : `scratchpad/t/synth.js` (photo de synthèse ortho+BD TOPO, pose connue) + `t/exif.py` + `t/calui.js` (simule l'utilisateur). Résultats : synth1 12,9→7,1 %, synth2 31,5→4,2 %, sans GPS 13,7→4,4 % (erreur max en % largeur image). Avec données parfaites : 0,3 %.
+- Piège : `.i3d-stage svg{width:100%}` étire tout SVG du stage → spécificité `.i3d-stage .cal-top svg`.
+- Hors ligne / pas de maisons → toast + calage à la main. L'AR (`src:'ar'`) ne passe pas par calStart.

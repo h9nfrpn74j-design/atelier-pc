@@ -87,6 +87,8 @@ body.fs header.top,body.fs .mnav,body.fs aside,body.fs #scaleBar,body.fs .tabs{d
 .i3d-seg button small{font:500 10.5px var(--f-ui);opacity:.65}.i3d-seg button.on{background:#fff;color:#0d1211}
 .i3d-stage{position:relative;min-height:0;touch-action:none;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
 .i3d-stage:not(.zm-stage) svg{width:100%;height:100%;display:block}
+.cal-top{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.75);border-radius:12px;padding:8px;font-size:13.5px;line-height:1.35;pointer-events:none;max-width:520px;margin:0 auto}.cal-top b{display:block;font-size:14px;margin-bottom:2px;color:#FFD84D}.i3d-stage .cal-top svg{flex:none;width:112px;height:112px;background:#1c2523;border-radius:8px}.i3d.cal .i3d-hint{display:none}
+.cal-bar{display:grid;gap:8px}.cal-bar[hidden],.cal-top[hidden]{display:none}.i3d.cal .i3d-panel>:not(.cal-bar):not(.i3d-use){display:none}.i3d.cal .i3d-use{display:none}
 .i3d-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:7px 12px;border-radius:99px;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .4s}.i3d-hint.gone{opacity:0}
 .i3d-empty{max-width:420px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}.i3d-empty[hidden]{display:none}.i3d-empty .hint{color:rgba(255,255,255,.6)}
 .i3d-panel{background:var(--panel);color:var(--ink);padding:12px 14px calc(12px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:8px}
@@ -1385,12 +1387,15 @@ aside .grid2>*,aside .grid3>*{min-width:0}
  <div class="i3d-bar"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg> Insertion 3D</b><div class="i3d-seg" id="i3dSeg"></div><span class="sp"></span><button type="button" id="i3dX" aria-label="Fermer">✕</button></div>
  <div class="i3d-stage" id="i3dStage"><svg id="i3dSvg" preserveAspectRatio="xMidYMid meet" hidden></svg>
   <div class="i3d-hint" id="i3dHint">☝️ Glissez pour placer · 🤏 pincez pour la taille</div>
+  <div class="cal-top" id="calTop" hidden><svg id="calMap" viewBox="0 0 120 120" aria-label="Petit plan : le repère à trouver"></svg><div><b id="calT"></b><span id="calD"></span></div></div>
   <div class="i3d-empty" id="i3dEmpty"><p id="i3dEmptyT"></p><button class="btn primary" type="button" id="i3dCam">📷 Viser sur place, en direct</button><label class="btn" for="i3dFile">🖼️ Choisir une photo</label><input type="file" id="i3dFile" accept="image/*,.heic,.heif" hidden><p class="hint">Sur place, la caméra montre le projet en 3D à sa place, grâce au GPS et à la boussole du téléphone : vous visez, vous déclenchez, l'insertion est prête.</p></div></div>
  <div class="i3d-panel" id="i3dPanel">
   <label class="f">Point de vue autour du projet <b id="i3dAzV"></b><input type="range" id="i3dAz" min="0" max="359" step="1"></label>
   <label class="f">Distance au projet <b id="i3dDistV"></b><input type="range" id="i3dDist" min="3" max="150" step="0.5"></label>
   <label class="f">Hauteur de l'appareil photo <b id="i3dEyeV"></b><input type="range" id="i3dEye" min="0.5" max="10" step="0.05"></label>
   <div data-adv><label class="f">Inclinaison <b id="i3dRollV"></b><input type="range" id="i3dRoll" min="-25" max="25" step="0.1"></label><label class="f">Focale (équivalent 24×36) <b id="i3dFovV"></b><input type="range" id="i3dFov" min="12" max="110" step="0.5"></label></div>
+  <div class="cal-bar" id="calBar" hidden><button class="btn primary" type="button" id="calOk">Valider ce repère</button><div class="btns"><button class="btn sm" type="button" id="calSkip">Je ne vois pas cet angle</button><button class="btn sm" type="button" id="calStop">Caler à la main</button></div></div>
+  <div class="btns cal-hide"><button class="btn sm primary" type="button" id="i3dCal">🎯 Caler avec 3 repères</button><button class="btn sm" type="button" id="i3dRefs">Maisons existantes</button></div>
   <div class="btns"><button class="btn sm" type="button" id="i3dOp">Voir à travers</button><button class="btn sm" type="button" id="i3dGuides">Limites du terrain</button><button class="btn sm" type="button" id="i3dLevel">Redresser l'horizon</button></div>
   <details class="i3d-more"><summary>Plus d'outils</summary><div class="btns"><button class="btn sm" type="button" id="i3dRetouch">Premier plan, végétation, soleil…</button><button class="btn sm" type="button" id="i3dFine" data-adv>Caler par les coins (précis)</button><button class="btn sm" type="button" id="i3dReset">Vue de départ</button><button class="btn sm" type="button" id="i3dCam2">Refaire en direct sur place</button><label class="btn sm" for="i3dFile">Autre photo…</label><button class="btn sm" type="button" id="i3dDel">Retirer cette photo</button></div></details>
   <button class="btn primary i3d-use" type="button" id="i3dUse">Utiliser pour le dossier</button>
@@ -3039,8 +3044,8 @@ async function exifRead(file){try{const buf=await file.slice(0,262144).arrayBuff
   while(o<v.byteLength-4){const m=v.getUint16(o);if((m&0xFF00)!==0xFF00)break;const len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){return exifTiff(v,o+10)}o+=2+len}return null}catch(e){return null}}
 function exifTiff(v,t){const le=v.getUint16(t)===0x4949;const u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);const ifd=(off)=>{const n=u16(t+off);const E={};for(let i=0;i<n;i++){const e=t+off+2+i*12;E[u16(e)]={type:u16(e+2),cnt:u32(e+4),vo:e+8}}return E};
   const rat=(p)=>{const a=u32(t+p),b=u32(t+p+4);return b?a/b:0};const val=(e)=>{if(!e)return null;if(e.type===2){const off=e.cnt>4?t+u32(e.vo):e.vo;let s='';for(let i=0;i<e.cnt-1;i++)s+=String.fromCharCode(v.getUint8(off+i));return s}if(e.type===5){const off=u32(e.vo);const r=[];for(let i=0;i<e.cnt;i++)r.push(rat(off+i*8));return r}return null};
-  const I0=ifd(u32(t+4));const out={};const ex=I0[0x8769];if(ex){const E=ifd(u32(ex.vo));const d=val(E[0x9003])||val(I0[0x0132]);if(d){const m=d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);if(m)out.date=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])}}
-  const gp=I0[0x8825];if(gp){const G=ifd(u32(gp.vo));const la=val(G[2]),lo=val(G[4]);const lr=val(G[1]),or=val(G[3]);if(la&&lo){const dms=a=>a[0]+a[1]/60+a[2]/3600;out.lat=dms(la)*(/S/.test(lr||'')?-1:1);out.lon=dms(lo)*(/W/.test(or||'')?-1:1)}const di=val(G[0x11]);if(di&&di.length)out.dir=di[0]}
+  const I0=ifd(u32(t+4));const out={};const ex=I0[0x8769];if(ex){const E=ifd(u32(ex.vo));const f35=E[0xA405];if(f35&&f35.type===3)out.f35=u16(f35.vo);const fl=val(E[0x920A]);if(fl&&fl.length)out.fl=fl[0];const d=val(E[0x9003])||val(I0[0x0132]);if(d){const m=d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);if(m)out.date=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])}}
+  const gp=I0[0x8825];if(gp){const G=ifd(u32(gp.vo));const la=val(G[2]),lo=val(G[4]);const lr=val(G[1]),or=val(G[3]);if(la&&lo){const dms=a=>a[0]+a[1]/60+a[2]/3600;out.lat=dms(la)*(/S/.test(lr||'')?-1:1);out.lon=dms(lo)*(/W/.test(or||'')?-1:1)}const di=val(G[0x11]);if(di&&di.length)out.dir=di[0];const he=val(G[0x1F]);if(he&&he.length&&he[0]>0)out.acc=he[0]}
   return out}
 function exifNear(x,km=1){if(!x||x.lat==null)return false;const q=toLocal(x.lon,x.lat);const c=parcelCentroid(boundary().rings);return Math.hypot(q[0]-c[0],q[1]-c[1])<km*1000}
 /* --- ciel de la photo (pour les reflets des vitres et la brume) --- */
@@ -3170,7 +3175,7 @@ function i3dFit(sh){if(!sh.pose||!sh.pose.lonlat){sh.pose=sh.pose||{};resetPoseD
 async function i3dOpen(k){{const mm=$('#mMenu');if(mm)mm.hidden=true}if(S.demo){toast('Choisissez d\'abord votre terrain : l\'insertion se fait sur une photo de votre rue.');}
   if(noBuild()&&!amList().length&&!isPortail()){toast('Définissez d\'abord le projet.');return}
   I3.k=k||(i3dShot('shot')?'shot':i3dShot('shot2')?'shot2':'shot');$('#i3d').hidden=false;document.body.classList.add('i3d-on');const sh=i3dShot();if(sh)i3dFit(sh);i3dUI();i3dDraw()}
-function i3dClose(){$('#i3d').hidden=true;document.body.classList.remove('i3d-on');save()}
+function i3dClose(){I3.cal=null;$('#i3d').hidden=true;document.body.classList.remove('i3d-on');save();if(!$('#wiz').hidden)wzRender()}
 function i3dUI(){const sh=i3dShot();const tag=mode()==='pc'?'PCMI':'DP';
   $('#i3dSeg').innerHTML=[['shot','Vue proche',tag+'6'],['shot2','Vue lointaine',tag+'6-2']].map(([k,t,c])=>`<button type="button" data-i3k="${k}" class="${I3.k===k?'on':''}">${t}<small>${c}${i3dShot(k)?'':' · à ajouter'}</small></button>`).join('');
   $('#i3dEmpty').hidden=!!sh;$('#i3dSvg').toggleAttribute('hidden',!sh);$('#i3dPanel').classList.toggle('dis',!sh);$('#i3dUse').disabled=!sh;
@@ -3183,8 +3188,9 @@ function i3dSync(){const sh=i3dShot();if(!sh)return;const P=sh.pose;const c=i3dC
   set('i3dAz',Math.round(az),'côté '+card);set('i3dDist',d.toFixed(1),fmt(d,0)+' m');set('i3dEye',(+P.eye).toFixed(2),fmt(+P.eye,1)+' m');set('i3dRoll',(+P.r).toFixed(1),fmt(+P.r,1)+'°');set('i3dFov',Math.round(P.fov),Math.round(36/2/Math.tan(P.fov*D2R/2))+' mm')}
 function i3dDraw(){if(I3.raf)return;I3.raf=requestAnimationFrame(()=>{I3.raf=0;const sh=i3dShot();if(!sh||$('#i3d').hidden)return;const svg=$('#i3dSvg');svg.setAttribute('viewBox',`0 0 ${sh.w} ${sh.h}`);
   let gd='';if(I3.guides){const {G,V}=shotView(sh);const s=(sh.w/2)/V.W;gd=`<g transform="rotate(${G.r.toFixed(2)} ${sh.w/2} ${sh.h/2}) translate(${sh.w/2} ${sh.h/2}) scale(${s.toFixed(4)})">${shotGuides(V)}</g>`}
+  if(I3.cal){svg.innerHTML=calSVG(sh);calUI();return}
   let ov='';try{ov=shotOverlay(sh)}catch(e){ov=''}
-  svg.innerHTML=`<image href="${sh.img}" x="0" y="0" width="${sh.w}" height="${sh.h}" preserveAspectRatio="none"/><g opacity="${I3.op}">${ov}</g>${gd}`;i3dSync()})}
+  svg.innerHTML=`<image href="${sh.img}" x="0" y="0" width="${sh.w}" height="${sh.h}" preserveAspectRatio="none"/><g opacity="${I3.op}">${ov}</g>${gd}${I3.refs?refSVG(sh):''}`;i3dSync()})}
 function i3dScale(){const sh=i3dShot();const r=$('#i3dSvg').getBoundingClientRect();return Math.min(r.width/sh.w,r.height/sh.h)||1}
 /* gestes : glisser = déplacer la maison dans le cadre, pincer = agrandir, tourner à deux doigts = incliner */
 function i3dPan(dx,dy){const sh=i3dShot();const G=shotGeom(sh);const k=1/i3dScale();const a=-G.r*D2R;const x=(dx*Math.cos(a)-dy*Math.sin(a))*k,y=(dx*Math.sin(a)+dy*Math.cos(a))*k;
@@ -3194,12 +3200,13 @@ function i3dOrbit(az){const sh=i3dShot();const P=sh.pose;const c=i3dCenter(),cw=
   const n=[c[0]+Math.sin(az*D2R)*d,c[1]+Math.cos(az*D2R)*d];const b1=bearing(c[0]-n[0],c[1]-n[1]);P.lonlat=toLL(...n);P.h=nAng(P.h+b1-b0);i3dDraw()}
 function i3dDolly(d){const sh=i3dShot();const P=sh.pose;const c=i3dCenter(),cw=toLocal(...P.lonlat);const d0=Math.hypot(cw[0]-c[0],cw[1]-c[1])||1;P.lonlat=toLL(c[0]+(cw[0]-c[0])*d/d0,c[1]+(cw[1]-c[1])*d/d0);i3dDraw()}
 function i3dBind(){const st=$('#i3dStage');
-  st.addEventListener('pointerdown',e=>{if(!i3dShot()||e.target.closest('button'))return;st.setPointerCapture(e.pointerId);I3.ptr.set(e.pointerId,[e.clientX,e.clientY]);I3.g=null;$('#i3dHint').classList.add('gone')});
-  st.addEventListener('pointermove',e=>{if(!I3.ptr.has(e.pointerId))return;const prev=[...I3.ptr.values()].map(v=>v.slice());I3.ptr.set(e.pointerId,[e.clientX,e.clientY]);const cur=[...I3.ptr.values()];
+  st.addEventListener('pointerdown',e=>{if(!i3dShot()||e.target.closest('button'))return;st.setPointerCapture(e.pointerId);I3.ptr.set(e.pointerId,[e.clientX,e.clientY]);I3.g=null;$('#i3dHint').classList.add('gone');if(I3.cal){I3.cal.drag=true;i3dDraw()}});
+  st.addEventListener('pointermove',e=>{if(!I3.ptr.has(e.pointerId))return;
+    if(I3.cal){const o=I3.ptr.get(e.pointerId);I3.ptr.set(e.pointerId,[e.clientX,e.clientY]);calMove((e.clientX-o[0])/i3dScale(),(e.clientY-o[1])/i3dScale());return}const prev=[...I3.ptr.values()].map(v=>v.slice());I3.ptr.set(e.pointerId,[e.clientX,e.clientY]);const cur=[...I3.ptr.values()];
     if(cur.length===1){const o=prev[0];i3dPan(cur[0][0]-o[0],cur[0][1]-o[1])}
     else if(cur.length>=2){const m=(A)=>[(A[0][0]+A[1][0])/2,(A[0][1]+A[1][1])/2],dist=A=>Math.hypot(A[0][0]-A[1][0],A[0][1]-A[1][1]),ang=A=>Math.atan2(A[1][1]-A[0][1],A[1][0]-A[0][0]);
       const m0=m(prev),m1=m(cur);i3dPan(m1[0]-m0[0],m1[1]-m0[1]);const f=dist(cur)/(dist(prev)||1);if(isFinite(f)&&f>0)i3dZoom(f);let da=(ang(cur)-ang(prev))/D2R;if(da>180)da-=360;if(da<-180)da+=360;if(Math.abs(da)<20){const P=i3dShot().pose;P.r=clamp(P.r+da,-25,25)}}});
-  const up=e=>{I3.ptr.delete(e.pointerId)};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  const up=e=>{I3.ptr.delete(e.pointerId);if(I3.cal&&I3.cal.drag){I3.cal.drag=false;i3dDraw()}};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('wheel',e=>{if(!i3dShot())return;e.preventDefault();i3dZoom(Math.exp(-e.deltaY*0.0015))},{passive:false});
   $('#i3dAz').oninput=e=>i3dOrbit(+e.target.value);$('#i3dDist').oninput=e=>i3dDolly(+e.target.value);
   $('#i3dEye').oninput=e=>{i3dShot().pose.eye=+e.target.value;i3dDraw()};$('#i3dRoll').oninput=e=>{i3dShot().pose.r=+e.target.value;i3dDraw()};
@@ -3208,6 +3215,8 @@ function i3dBind(){const st=$('#i3dStage');
     if(b.dataset.i3k){I3.k=b.dataset.i3k;const sh=i3dShot();if(sh)i3dFit(sh);i3dUI();i3dDraw();return}
     const id=b.id;const sh=i3dShot();
     if(id==='i3dX')i3dClose();
+    else if(id==='calOk')calValidate();else if(id==='calSkip')calSkip();else if(id==='calStop')calStop();else if(id==='i3dCal'&&sh)calStart();
+    else if(id==='i3dRefs'){I3.refs=!I3.refs;$('#i3dRefs').classList.toggle('on',I3.refs);i3dDraw()}
     else if(id==='i3dCam'||id==='i3dCam2'){const k=I3.k;i3dClose();await arOpen(k)}
     else if(id==='i3dOp'){I3.op=I3.op<1?1:0.55;i3dUI();i3dDraw()}
     else if(id==='i3dGuides'){I3.guides=!I3.guides;i3dUI();i3dDraw()}
@@ -3219,12 +3228,122 @@ function i3dBind(){const st=$('#i3dStage');
   $('#i3dFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await i3dImport(f)}}
 function i3dSet(sh){S.onsite=S.onsite||{};S.onsite[I3.k]=sh;const ph=S.photos;const G=shotGeom(sh);
   if(I3.k==='shot2'){ph.p8=sh.img;ph.p8pos=toLL(...G.cw);ph.p8dir=Math.round(G.h)}else if(!ph.p7||ph.p7FromShot){ph.p7=sh.img;ph.p7FromShot=true;ph.p7pos=toLL(...G.cw);ph.p7dir=Math.round(G.h)}
-  i3dFit(sh);save();i3dUI();i3dDraw();toast('Faites glisser la photo pour amener la maison à sa place, pincez pour ajuster la taille.',5000)}
+  i3dFit(sh);save();i3dUI();i3dDraw();calStart()}
 async function i3dImport(f,quiet){try{const x=await exifRead(f);const url=await importImage(f,2600);const im=await loadImg(url);let t=f.lastModified||Date.now();if(x&&x.date&&!isNaN(x.date))t=+x.date;
-  const sh={img:url,w:im.naturalWidth,h:im.naturalHeight,t,pose:{fov:66,eye:1.6,p:-3,r:0}};if(x&&exifNear(x)){sh.pose.lonlat=[x.lon,x.lat];if(x.dir!=null)sh.pose.h=x.dir}
+  const sh={img:url,w:im.naturalWidth,h:im.naturalHeight,t,pose:{fov:66,eye:1.55,p:-3,r:0}};
+  /* focale réelle du téléphone (équivalent 24×36, rapportée à la diagonale) : sans elle, rien ne peut tomber juste */
+  if(x&&x.f35>8&&x.f35<400){const a=Math.max(sh.w,sh.h)/Math.min(sh.w,sh.h);const lng=43.27*a/Math.hypot(a,1);sh.pose.fov=Math.round(2*Math.atan(lng/2/x.f35)/D2R*10)/10;sh.pose.fovExif=true}
+  if(x&&exifNear(x)){sh.pose.lonlat=[x.lon,x.lat];sh.gps={lonlat:[x.lon,x.lat],acc:clamp(+x.acc||10,4,30)};if(x.dir!=null){sh.pose.h=x.dir;sh.pose.hExif=true}}
   if(quiet){i3dSetQuiet(sh);return}i3dSet(sh)}catch(e){toast('Photo illisible : '+e.message)}}
 async function i3dUse(){const sh=i3dShot();$('#i3dUse').disabled=true;toast('Calcul de l\'insertion…',2000);try{S.onsite.placed=true;if(I3.k==='shot2')await onsiteApply2();else await onsiteApply();
   i3dClose();if(typeof isMobile==='function'&&isMobile())setView('sheets');goTab('pcmi6');toast('Insertion ajoutée au dossier. Elle se mettra à jour toute seule si vous modifiez le projet.',5000)}finally{$('#i3dUse').disabled=false}}
+/* ===== Calage automatique de la photo sur les bâtiments existants (BD TOPO) ===== */
+const CTXB={key:null,list:null,busy:null};
+function ctxKey(){return S.terrain.parcels.map(p=>p.idu).join(',')}
+async function ctxBuildings(){const T=S.terrain;const key=ctxKey();if(!key)return[];
+  if(CTXB.key===key&&CTXB.list)return CTXB.list;if(T.ctxB&&T.ctxB.key===key){CTXB.key=key;CTXB.list=T.ctxB.list;return CTXB.list}
+  if(CTXB.busy)return CTXB.busy;
+  CTXB.busy=(async()=>{const c=parcelCentroid(boundary().rings);const R=130;const a=toLL(c[0]-R,c[1]-R),b=toLL(c[0]+R,c[1]+R);
+    const j=await getJSON(`https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=BDTOPO_V3:batiment&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&COUNT=600&BBOX=${a[0].toFixed(7)},${a[1].toFixed(7)},${b[0].toFixed(7)},${b[1].toFixed(7)},urn:ogc:def:crs:OGC:1.3:CRS84`);
+    const list=[];for(const f of j.features||[]){const pr=f.properties||{};if(pr.etat_de_l_objet&&!/service/i.test(pr.etat_de_l_objet))continue;if(pr.construction_legere)continue;const g=f.geometry;if(!g)continue;
+      for(const pl of(g.type==='MultiPolygon'?g.coordinates:[g.coordinates])){const r=pl[0].slice(0,-1).map(q=>[+q[0].toFixed(7),+q[1].toFixed(7)]);if(r.length>=3)list.push({r,h:+pr.hauteur||null})}}
+    T.ctxB={key,list};CTXB.key=key;CTXB.list=list;return list})().finally(()=>{CTXB.busy=null});return CTXB.busy}
+/* segments 3D des bâtiments : gouttières (e), angles verticaux (v), pieds de façade (g) ; normales extérieures pour ne garder que les faces vues */
+function refSegs(){const L=CTXB.key===ctxKey()?CTXB.list:(S.terrain.ctxB&&S.terrain.ctxB.key===ctxKey()?S.terrain.ctxB.list:null);if(!L)return[];
+  if(refSegs.c&&refSegs.c.L===L&&refSegs.c.o===S.terrain.o&&refSegs.c.pl===heights().pl)return refSegs.c.out;const out=[];
+  for(const B of L){const r=B.r.map(q=>toLocal(q[0],q[1]));const n=r.length;let A=0;for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}const s=A>0?1:-1;
+    const z0=Math.min(...r.map(q=>zRelAt(q[0],q[1])));const h=B.h&&B.h>1.5?B.h:3;const N=[];
+    for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;N.push([s*dy/l,-s*dx/l,l])}
+    for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n],nn=N[i];if(nn[2]<0.7)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      out.push({k:'e',a:[a[0],a[1],z0+h],b:[b[0],b[1],z0+h],n:nn,m});out.push({k:'g',a:[a[0],a[1],z0],b:[b[0],b[1],z0],n:nn,m})}
+    for(let i=0;i<n;i++){const q=r[i],n1=N[(i-1+n)%n],n2=N[i];if(n1[0]*n2[0]+n1[1]*n2[1]>0.97)continue;out.push({k:'v',a:[q[0],q[1],z0],b:[q[0],q[1],z0+h],n:n1,n2,m:q})}}
+  refSegs.c={L,o:S.terrain.o,pl:heights().pl,out};return out}
+/* caméra rapide, identique à shotView/shotProject */
+function calCam(P,w,h){const D=Math.PI/180;const long=Math.max(w,h);const fpx=(long/2)/Math.tan((P.fov||66)*D/2);const H=P.h*D,T=P.p*D;
+  const f=[Math.sin(H)*Math.cos(T),Math.cos(H)*Math.cos(T),Math.sin(T)];let r=[f[1],-f[0],0];const lr=Math.hypot(r[0],r[1])||1;r=[r[0]/lr,r[1]/lr,0];
+  const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];const C=[P.cw[0],P.cw[1],(P.zc??zRelAt(P.cw[0],P.cw[1]))+(P.eye||1.55)];
+  const ro=(P.r||0)*D,cr=Math.cos(ro),sr=Math.sin(ro);
+  return{C,fpx,f,r,u,w,h,proj(X){const dx=X[0]-C[0],dy=X[1]-C[1],dz=X[2]-C[2];const z=f[0]*dx+f[1]*dy+f[2]*dz;if(z<0.5)return null;const x=(r[0]*dx+r[1]*dy)/z*fpx,y=-(u[0]*dx+u[1]*dy+u[2]*dz)/z*fpx;return[w/2+x*cr-y*sr,h/2+x*sr+y*cr]}}}
+function segVisible(sg,C){const v=(n)=>n[0]*(C[0]-sg.m[0])+n[1]*(C[1]-sg.m[1])>0;return sg.k==='v'?(v(sg.n)!==v(sg.n2)):v(sg.n)}
+/* ===== Calage guidé : deux angles de maisons existantes ===== */
+/* angles verticaux candidats, vus depuis la pose approchée */
+function calCorners(sh){const segs=refSegs().filter(s=>s.k==='v');const P=sh.pose;const cw=P.lonlat?toLocal(...P.lonlat):fallbackCam();const c=i3dCenter();
+  const h0=P.h!=null?P.h:bearing(c[0]-cw[0],c[1]-cw[1]);const cam=calCam({cw,h:h0,p:P.p??-3,r:0,fov:P.fov||66,eye:P.eye||1.55},sh.w,sh.h);const C=cam.C;
+  const out=[];for(const s of segs){const d=Math.hypot(s.m[0]-C[0],s.m[1]-C[1]);if(d<6||d>70)continue;if(!segVisible(s,C))continue;const a=cam.proj(s.a);if(!a)continue;
+    const onP=inParcel(s.m,boundary().rings);const ex=Math.abs(a[0]-sh.w/2)/(sh.w/2);if(ex>1.05)continue;
+    /* caché derrière un autre bâtiment ? test grossier : le rayon caméra→pied traverse une autre emprise */
+    out.push({s,d,u:a[0],v:a[1],sc:(onP?25:0)-d*0.6-ex*12})}
+  out.sort((a,b)=>b.sc-a.sc);return out}
+function calPickPair(sh){const L=calCorners(sh);if(!L.length)return[];const A=L[0];const B=L.slice(1).filter(x=>Math.abs(x.u-A.u)>sh.w*0.22).sort((x,y)=>y.sc+Math.abs(y.u-A.u)/sh.w*30-(x.sc+Math.abs(x.u-A.u)/sh.w*30))[0];
+  return B?(A.u<B.u?[A,B]:[B,A]):[A]}
+/* pose à partir des pieds d'angles touchés : moindres carrés (Gauss-Newton amorti), position, cap, assiette ; focale si 3 points sans EXIF */
+function calSolve(sh,obs,P0){const cw0=P0.lonlat?toLocal(...P0.lonlat):fallbackCam();const acc=Math.max(4,+P0.acc||10);const fitF=!P0.fovExif&&obs.length>=3;
+  const toP=x=>({cw:[x[0],x[1]],h:x[2],p:x[3],r:P0.r||0,fov:fitF?x[4]:(P0.fov||66),eye:P0.eye||1.55});
+  const res=x=>{const P=toP(x);const cam=calCam(P,sh.w,sh.h);const r=[];for(const o of obs){const q=cam.proj(o.X);if(!q){r.push(1e3,1e3);continue}r.push((q[0]-o.uv[0])/sh.w*100,(q[1]-o.uv[1])/sh.w*100)}
+    r.push((x[0]-cw0[0])/acc*0.6,(x[1]-cw0[1])/acc*0.6);return r};
+  const cost=x=>res(x).reduce((s,v)=>s+v*v,0);
+  const run=x0=>{let x=x0.slice(),c=cost(x),lam=1e-2;for(let it=0;it<80;it++){const r=res(x);const J=x.map((_,k)=>{const e=[0.05,0.05,0.05,0.05,0.1][k];const y=x.slice();y[k]+=e;const r2=res(y);return r2.map((v,i)=>(v-r[i])/e)});
+      const n=x.length;const A=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>J[i].reduce((s,v,k)=>s+v*J[j][k],0)));const g=[...Array(n)].map((_,i)=>J[i].reduce((s,v,k)=>s+v*r[k],0));
+      let ok=false;for(let t=0;t<8&&!ok;t++){const M=A.map((row,i)=>row.map((v,j)=>v+(i===j?lam*(1+A[i][i]):0)));const dx=gsolve(M,g.map(v=>-v));if(!dx)break;const y=x.map((v,i)=>v+dx[i]);const cy=cost(y);if(cy<c){x=y;c=cy;lam=Math.max(1e-6,lam/3);ok=true}else lam*=4}
+      if(!ok)break}return[c,x]};
+  const c=i3dCenter();const hb=P0.h!=null?P0.h:bearing(c[0]-cw0[0],c[1]-cw0[1]);const seeds=[];for(const dh of[0,-20,20,-40,40])for(const dp of[0])seeds.push([cw0[0],cw0[1],hb+dh,(P0.p??-3)+dp,...(fitF?[P0.fov||66]:[])]);
+  let best=null;for(const s of seeds){const r=run(s);if(!best||r[0]<best[0])best=r}const P=toP(best[1]);P.h=nAng(P.h);
+  const cam=calCam(P,sh.w,sh.h);const px=Math.max(...obs.map(o=>{const q=cam.proj(o.X);return q?Math.hypot(q[0]-o.uv[0],q[1]-o.uv[1])/sh.w*100:99}));return{P,cost:best[0],px}}
+function gsolve(A,b){const n=b.length;const M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let m=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[m][i]))m=k;[M[i],M[m]]=[M[m],M[i]];if(Math.abs(M[i][i])<1e-12)return null;
+    for(let k=i+1;k<n;k++){const f=M[k][i]/M[i][i];for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/M[i][i]}return x}
+
+/* ---- écran de calage : 3 repères ---- */
+async function calStart(){const sh=i3dShot();if(!sh)return;if(isPortail()||noBuild()){toast('Faites glisser la photo pour amener le projet à sa place.');return}
+  if(sh.gps){sh.pose.lonlat=sh.gps.lonlat.slice();sh.pose.acc=sh.gps.acc}else{sh.pose.acc=25}
+  toast('Recherche des maisons autour du terrain…',2500);try{await ctxBuildings()}catch(e){toast('Maisons du quartier indisponibles (hors ligne ?) : calez la photo à la main, en la faisant glisser.',6000);return}
+  const L=calCorners(sh);if(L.length<2){toast('Aucune maison existante visible depuis ce point : calez la photo à la main, en la faisant glisser.',6000);return}
+  const pair=calPickPair(sh);const rest=L.filter(x=>!pair.includes(x));I3.cal={queue:[...pair,...rest],obs:[],cur:null,uv:null,drag:false,P0:JSON.parse(JSON.stringify(sh.pose)),need:3};
+  $('#i3d').classList.add('cal');calNext()}
+function calNext(){const C=I3.cal,sh=i3dShot();if(!C)return;C.cur=C.queue.shift()||null;if(!C.cur){if(C.obs.length>=2)return calFinish();calStop();toast('Pas assez de repères visibles : calez la photo à la main, en la faisant glisser.',6000);return}
+  /* position prévue avec la meilleure pose connue */const cam=calCam(calPose(sh),sh.w,sh.h);const q=cam.proj(C.cur.s.a);C.uv=q?[clamp(q[0],sh.w*0.06,sh.w*0.94),clamp(q[1],sh.h*0.1,sh.h*0.94)]:[sh.w/2,sh.h*0.6];i3dDraw()}
+function calPose(sh){const P=sh.pose;const cw=P.lonlat?toLocal(...P.lonlat):fallbackCam();const c=i3dCenter();return{cw,h:P.h!=null?P.h:bearing(c[0]-cw[0],c[1]-cw[1]),p:P.p??-3,r:P.r||0,fov:P.fov||66,eye:P.eye||1.55}}
+function calMove(dx,dy){const C=I3.cal,sh=i3dShot();if(!C||!C.uv)return;C.uv=[clamp(C.uv[0]+dx,0,sh.w),clamp(C.uv[1]+dy,0,sh.h)];i3dDraw()}
+function calValidate(){const C=I3.cal,sh=i3dShot();if(!C||!C.cur)return;C.obs.push({X:C.cur.s.a,uv:C.uv.slice(),s:C.cur.s});
+  if(C.obs.length>=2){const r=calSolve(sh,C.obs,C.P0);calApply(sh,r.P)}
+  /* le repère suivant doit être loin des précédents dans l'image */
+  const cam=calCam(calPose(sh),sh.w,sh.h);C.queue=C.queue.map(k=>{const q=cam.proj(k.s.a);return{...k,uu:q?q[0]:-1e9,vv:q?q[1]:-1e9}}).filter(k=>k.uu>sh.w*0.03&&k.uu<sh.w*0.97&&k.vv>0&&k.vv<sh.h&&C.obs.every(o=>Math.abs(o.uv[0]-k.uu)>sh.w*0.08))
+    .sort((a,b)=>(b.sc+Math.min(...C.obs.map(o=>Math.abs(o.uv[0]-b.uu)))/sh.w*25)-(a.sc+Math.min(...C.obs.map(o=>Math.abs(o.uv[0]-a.uu)))/sh.w*25));
+  if(C.obs.length>=C.need||!C.queue.length){if(C.obs.length>=2)return calFinish()}calNext()}
+function calSkip(){calNext()}
+function calStop(){I3.cal=null;$('#i3d').classList.remove('cal');$('#calTop').hidden=true;$('#calBar').hidden=true;i3dUI();i3dDraw()}
+function calFinish(){const C=I3.cal,sh=i3dShot();const r=calSolve(sh,C.obs,C.P0);calApply(sh,r.P);sh.pose.cal={n:C.obs.length,px:Math.round(r.px*10)/10};calStop();I3.refs=true;$('#i3dRefs').classList.add('on');save();i3dDraw();
+  toast(r.px<1.5?'Photo calée ✓ Vérifiez : les traits jaunes doivent tomber sur les maisons. Ajustez du doigt si besoin.':'Photo calée, mais les repères ne s\'accordent pas bien : vérifiez les traits jaunes et ajustez du doigt, ou recommencez.',7000)}
+function calApply(sh,P){Object.assign(sh.pose,{lonlat:toLL(...P.cw),h:nAng(P.h),p:P.p,r:P.r||0,fov:P.fov,eye:P.eye,dh:0,dp:0,src:'cal'})}
+function calUI(){const C=I3.cal;const top=$('#calTop'),bar=$('#calBar');top.hidden=bar.hidden=!C;if(!C)return;const n=Math.min(C.need,C.obs.length+1);
+  $('#calT').textContent=`Repère ${n} sur ${C.need}`;$('#calD').textContent='Glissez '+(matchMedia('(pointer:coarse)').matches?'le doigt':'la souris')+' sur la photo pour amener le rond jaune au pied de l\'angle de maison montré en orange sur le petit plan (là où le mur touche le sol).';
+  $('#calMap').innerHTML=calMapSVG();$('#calOk').disabled=!C.cur}
+/* petit plan : la caméra, la maison et l'angle à trouver */
+function calMapSVG(){const C=I3.cal,sh=i3dShot();if(!C||!C.cur)return'';const P=calPose(sh);const a=C.cur.s.m;const cx=(a[0]+P.cw[0])/2,cy=(a[1]+P.cw[1])/2;const R=Math.max(18,Math.hypot(a[0]-P.cw[0],a[1]-P.cw[1])*0.75);const k=56/R;
+  const X=q=>(60+(q[0]-cx)*k).toFixed(1),Y=q=>(60-(q[1]-cy)*k).toFixed(1);const L=CTXB.list||[];let o='';
+  for(const b of boundary().E)o+=`<line x1="${X(b.a)}" y1="${Y(b.a)}" x2="${X(b.b)}" y2="${Y(b.b)}" stroke="#FFD84D" stroke-width="1" stroke-dasharray="3 2" opacity=".7"/>`;
+  for(const B of L){const r=B.r.map(q=>toLocal(q[0],q[1]));if(r.every(q=>Math.hypot(q[0]-cx,q[1]-cy)>R*1.6))continue;const hit=r.some(q=>Math.hypot(q[0]-a[0],q[1]-a[1])<0.05);
+    o+=`<polygon points="${r.map(q=>X(q)+','+Y(q)).join(' ')}" fill="${hit?'#e0894f':'#55605d'}" stroke="${hit?'#fff':'none'}" stroke-width=".8"/>`}
+  const hw=2*Math.atan((sh.w/2)/((Math.max(sh.w,sh.h)/2)/Math.tan(P.fov*D2R/2)));const cone=[-1,1].map(sg=>{const t=(P.h*D2R)+sg*hw/2;return[P.cw[0]+Math.sin(t)*R*0.9,P.cw[1]+Math.cos(t)*R*0.9]});
+  o+=`<path d="M${X(P.cw)},${Y(P.cw)} L${X(cone[0])},${Y(cone[0])} L${X(cone[1])},${Y(cone[1])}Z" fill="rgba(127,211,255,.18)" stroke="#7FD3FF" stroke-width=".8"/><circle cx="${X(P.cw)}" cy="${Y(P.cw)}" r="3.5" fill="#7FD3FF" stroke="#fff"/>`;
+  o+=`<circle cx="${X(a)}" cy="${Y(a)}" r="5" fill="#FFD84D" stroke="#111" stroke-width="1.5"/>`;return o}
+/* photo + rond à placer + loupe */
+function calSVG(sh){const C=I3.cal;const k=1/i3dScale();let o=`<image href="${sh.img}" x="0" y="0" width="${sh.w}" height="${sh.h}" preserveAspectRatio="none"/>`;
+  for(const ob of C.obs)o+=`<circle cx="${ob.uv[0]}" cy="${ob.uv[1]}" r="${9*k}" fill="#3fa66a" stroke="#fff" stroke-width="${2*k}"/>`;
+  if(C.cur&&C.uv){const [u,v]=C.uv;/* l'angle prévu : trait vertical du sol à la gouttière */
+    const cam=calCam(calPose(sh),sh.w,sh.h);const A=cam.proj(C.cur.s.a),B=cam.proj(C.cur.s.b);const hpx=A&&B?Math.hypot(B[0]-A[0],B[1]-A[1]):80*k;
+    o+=`<line x1="${u}" y1="${v}" x2="${u}" y2="${v-hpx}" stroke="#111" stroke-width="${5*k}" opacity=".55"/><line x1="${u}" y1="${v}" x2="${u}" y2="${v-hpx}" stroke="#FFD84D" stroke-width="${2.5*k}" stroke-dasharray="${8*k} ${5*k}"/>`;
+    o+=`<circle cx="${u}" cy="${v}" r="${22*k}" fill="rgba(255,216,77,.18)" stroke="#111" stroke-width="${5*k}"/><circle cx="${u}" cy="${v}" r="${22*k}" fill="none" stroke="#FFD84D" stroke-width="${3*k}"/><path d="M${u-10*k},${v}H${u+10*k}M${u},${v-10*k}V${v+10*k}" stroke="#FFD84D" stroke-width="${2*k}"/>`;
+    /* loupe ×3 au-dessus du doigt pendant le glissé */
+    if(C.drag){const r=70*k,z=3,lx=clamp(u,r+4*k,sh.w-r-4*k),ly=v-r-60*k>r?v-r-60*k:v+r+60*k;const id='lp'+(++UID);
+      o+=`<defs><clipPath id="${id}"><circle cx="${lx}" cy="${ly}" r="${r}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="${lx-r}" y="${ly-r}" width="${2*r}" height="${2*r}" fill="#000"/><image href="${sh.img}" x="0" y="0" width="${sh.w}" height="${sh.h}" preserveAspectRatio="none" transform="translate(${lx-u*z} ${ly-v*z}) scale(${z})"/></g>
+        <circle cx="${lx}" cy="${ly}" r="${r}" fill="none" stroke="#fff" stroke-width="${3*k}"/><path d="M${lx-14*k},${ly}H${lx+14*k}M${lx},${ly-14*k}V${ly+14*k}" stroke="#FFD84D" stroke-width="${2*k}"/>`}}
+  return o}
+/* contours des maisons existantes projetés sur la photo (pour vérifier le calage) */
+function refSVG(sh){const segs=refSegs();if(!segs.length)return'';const cam=calCam(calPose(sh),sh.w,sh.h);const k=1/i3dScale();let d='';
+  for(const sg of segs){if(sg.k==='g')continue;const dd=Math.hypot(sg.m[0]-cam.C[0],sg.m[1]-cam.C[1]);if(dd>70)continue;if(!segVisible(sg,cam.C))continue;const a=cam.proj(sg.a),b=cam.proj(sg.b);if(!a||!b)continue;
+    if(Math.max(a[0],b[0])<0||Math.min(a[0],b[0])>sh.w)continue;d+=`M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`}
+  return d?`<path d="${d}" stroke="#111" stroke-width="${4*k}" opacity=".45" fill="none"/><path d="${d}" stroke="#FFD84D" stroke-width="${2*k}" fill="none"/>`:''}
+
 function i3dSetQuiet(sh){S.onsite=S.onsite||{};S.onsite[I3.k]=sh;const ph=S.photos;const G=shotGeom(sh);
   if(I3.k==='shot2'){ph.p8=sh.img;ph.p8pos=toLL(...G.cw);ph.p8dir=Math.round(G.h)}else if(!ph.p7||ph.p7FromShot){ph.p7=sh.img;ph.p7FromShot=true;ph.p7pos=toLL(...G.cw);ph.p7dir=Math.round(G.h)}save()}
 function i3dCardHTML(){const o=S.onsite||{};const done=!!(S.photos.insFromShot&&S.photos.insImg);const has=!!o.shot;
@@ -6992,7 +7111,7 @@ function wzBind(){const k=wzKey(),w=wzState();
       if(kk==='p7'||kk==='p8'){if(!S.photos[kk+'pos'])$(`[data-placepv="${kk}"]`).click()}if(kk==='ins'){S.photos.insMode='auto';if(!S.photos.pv6pos)$('[data-placepv="pv6"]').click()}save();wzRender()});
     $$('[data-wzcam]').forEach(b=>b.onclick=async()=>{const kk=b.dataset.wzcam;await onsitePhoto(kk);wzRender()});
     $$('[data-wzshot]').forEach(b=>b.onclick=async()=>{await arOpen(b.dataset.wzshot);if(!$('#wiz').hidden)wzRender()});
-    $$('[data-wzshotf]').forEach(inp=>inp.onchange=async()=>{I3.k=inp.dataset.wzshotf;const f=inp.files[0];if(f){await i3dImport(f,true)}wzRender()})}
+    $$('[data-wzshotf]').forEach(inp=>inp.onchange=async()=>{const k=inp.dataset.wzshotf;const f=inp.files[0];inp.value='';if(!f)return;i3dOpen(k);I3.k=k;await i3dImport(f)})}
   if(k==='vous'){const b=$('#wzSave2');if(b)b.onclick=()=>{$('#bSave').click();setTimeout(()=>wzRender(),800)}}
   if(k==='abords')$$('[data-ab]').forEach(b=>b.onclick=()=>{const A=wzAb();const key=b.dataset.ab,v=b.dataset.v;if(b.dataset.m==='1'){const L=A[key]||[];A[key]=L.includes(v)?L.filter(x=>x!==v):[...L,v]}else A[key]=A[key]===v?null:v;abApply();save();wzRender()});
   if(k==='fin'){const ib=$('#wzI3d');if(ib)ib.onclick=()=>{wzClose();i3dOpen()};const ab=$('#wzAr');if(ab)ab.onclick=async()=>{await arOpen('shot');if(!$('#wiz').hidden)wzRender()};$('#wzPrint').onclick=()=>pdfDossier();$('#wzCerfa').onclick=()=>cerfaRempli();$('#wzZip').onclick=()=>zipDepot();$('#wzSee').onclick=()=>{wzClose();if(isMobile())setView('sheets');goTab('pcmi2')};$('#wzSaveP').onclick=()=>$('#bSave').click()}}
