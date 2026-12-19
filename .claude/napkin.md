@@ -126,3 +126,5 @@
 - Garde-fous : verdict jamais vert (item 'o'), 'r' des règles lues rétrogradés en 'o', règles non trouvées remises à vide. PDF scanné ou police sans Unicode (ex. Brive) → « illisible ».
 - GPU : nomfic pointe parfois sur le règlement graphique → reglementUrl choisit « Règlement écrit » dans z.files. Lecture en arrière-plan si PDF ≤ 15 Mo (pluAutoKick).
 - National vérifié déc. 2026 : 13406*17, 16702*03 ; loi 2025-1129 (recours gracieux 1 mois, non prorogatif) ; régime unique de la haie (loi 24/03/2025, décret août 2026).
+- v36 : lecteur PLU élargi — en-têtes « Règlement Zones UB, UBa… », « ARTICLE UB 7 » ; malus cas particuliers (une commune, une route, RD, canal, activités/commerces, dérogations « peut être dépassée ») ; bonus règle générale (« autres voies », « dans les autres cas ») ; piège « implantation » contient « plantation » (regex (?<!im)). Banc : plu/bench.sh (16 cas) → comparer à plu/bench_now.txt. PLU_AV=2 relance la lecture des dossiers déjà lus.
+- Centres anciens : apicarto renvoie un PSMV (secteur sauvegardé) → z.psmv + avertissement ABF ; on préfère le DU s'il existe.

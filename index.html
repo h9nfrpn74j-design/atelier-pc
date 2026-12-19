@@ -2146,7 +2146,8 @@ async function pluAutoKick(){const z=S.terrain.zone;if(!z||S.demo||PLU_KICK.has(
   try{await pluAuto(()=>{});if(S.terrain.zone===z){renderSide();try{schedule()}catch(e){}}}catch(e){}}
 async function fetchZone(){const {rings}=boundary();const c=toLL(...parcelCentroid(rings));const g=encodeURIComponent(JSON.stringify({type:'Point',coordinates:c}));
   let j=await getJSON(`https://apicarto.ign.fr/api/gpu/zone-urba?geom=${g}`);
-  if(j.features&&j.features.length){const pr=j.features[0].properties;S.terrain.zone={libelle:pr.libelle,libelong:pr.libelong,typezone:pr.typezone,urlfic:pr.urlfic,idurba:pr.idurba||'',datvalid:pr.datvalid||'',doc:/PLUI/i.test(pr.idurba||'')?'PLUi':/POS/i.test(pr.idurba||'')?'POS':'PLU',nomfic:pr.nomfic,partition:pr.partition,docId:pr.gpu_doc_id,files:null};fetchZoneFiles();return}
+  if(j.features&&j.features.length){const F=j.features.map(f=>f.properties);const pr=F.find(p=>!/^PSMV/i.test(p.partition||''))||F[0];const sv=/^PSMV/i.test(pr.partition||'');
+    S.terrain.zone={libelle:pr.libelle,libelong:pr.libelong,typezone:pr.typezone,urlfic:pr.urlfic,idurba:pr.idurba||'',datvalid:pr.datvalid||'',psmv:sv||F.some(p=>/^PSMV/i.test(p.partition||''))?1:0,doc:sv?'plan de sauvegarde (secteur sauvegardé)':/PLUI/i.test(pr.idurba||'')?'PLUi':/POS/i.test(pr.idurba||'')?'POS':'PLU',nomfic:pr.nomfic,partition:pr.partition,docId:pr.gpu_doc_id,files:null};fetchZoneFiles();return}
   try{j=await getJSON(`https://apicarto.ign.fr/api/gpu/secteur-cc?geom=${g}`);if(j.features&&j.features.length){const pr=j.features[0].properties;S.terrain.zone={libelle:pr.libelle,libelong:pr.libelong||'',typezone:pr.typesect,urlfic:pr.urlfic,doc:'Carte communale',partition:pr.partition,docId:pr.gpu_doc_id,files:null};fetchZoneFiles();return}}catch(e){}
   S.terrain.zone={libelle:'?',libelong:'Aucun document publié sur le Géoportail de l\'urbanisme (RNU possible). Vérifiez en mairie.',doc:'—'}}
 async function reverse(lon,lat){try{const j=await getJSON(`${GEO}/reverse?lon=${lon}&lat=${lat}&limit=1`);return j.features[0]?.properties||null}catch(e){return null}}
@@ -4245,6 +4246,7 @@ function feasibility(){const T=S.terrain,P=S.projet;const it=[];const K={};const
   try{const G=T.gpu;if(G&&G.ok){for(const s of G.sup||[]){if(/^PM1/i.test(s.code))add('o','Plan de prévention des risques sur le terrain',`${s.titre}${s.nom?' — '+s.nom:''}. Son règlement s'ajoute au PLU et peut interdire ou limiter les constructions selon la zone (rouge, bleue…).`);else if(/^AC1/i.test(s.code))add('o','Abords d\'un monument historique',`Avis de l'architecte des Bâtiments de France obligatoire.`);}
     if(isB){const hits=gpuBldHits();for(const x of hits){const ebc=/bois|EBC/i.test(x.lib||'');if(ebc)K.ebc=1;add(ebc?'r':'o',ebc?'Le projet empiète sur un espace boisé classé':`Le projet touche une prescription : ${x.lib}`,ebc?'Toute construction y est interdite : déplacez le projet.':'Vérifiez ce que cette prescription autorise.')}}}}catch(e){}
   try{for(const r of risqueList())if(r.lvl==='bad')add('o',r.t,r.s)}catch(e){}
+  if(Z.psmv)add('o','Secteur sauvegardé (centre historique protégé)','Un plan de sauvegarde et de mise en valeur s\'applique : ses règles sont plus strictes que celles d\'un PLU (matériaux, façades, intérieurs parfois), l\'architecte des Bâtiments de France doit donner son accord et le délai d\'instruction est allongé. Prenez rendez-vous avec lui avant de déposer.',reglementUrl(Z));
   // ----- pas de document d'urbanisme : règlement national
   if(Z.libelle==='?'||Z.doc==='—'){
     add('o','Commune sans PLU : règlement national d\'urbanisme','On ne peut construire que dans les « parties actuellement urbanisées » de la commune (article L111-3). Ailleurs, seuls sont admis l\'adaptation, la réfection et l\'extension des constructions existantes et les bâtiments agricoles. La mairie et la préfecture apprécient au cas par cas.','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000031211160');
@@ -5182,6 +5184,8 @@ function pluZoneOfPages(pages){const Z=[];let cur=null;for(let i=0;i<pages.lengt
     let m=null;const L=t.split('\n').filter(l=>l.trim());
     for(const l of L.slice(0,40)){if(l.length>110)continue;const h=l.match(PLU_ANYHEAD);if(h&&pluCodeOk(h[1])){m=h[1];break}}
     if(!m){for(const l of L.slice(0,40)){const hz=l.match(/^\s*ZONES?\s+[A-ZÀ-Ü' -]{3,60}\(\s*(\d?[A-Z]{1,4}[A-Za-z0-9+]*)\s*\)\s*$/);if(hz&&pluCodeOk(hz[1])){m=hz[1];break}}}
+    if(!m){for(const l of L.slice(0,8)){if(l.length>160)continue;const hz=l.match(/\b(?:r[èe]glement|dispositions)[^\n]{0,30}?\bzones?\s+(?:urbaines?\s*|[àa]\s+urbaniser\s*|agricoles?\s*|naturelles?\s*|d.activit[ée]s?\s*)?[-–:]?\s*(\d?[A-Z]{1,4}[A-Za-z0-9]*)\s*(?:,|$|et\b|\()/i);if(hz&&pluCodeOk(hz[1])){m=hz[1];break}}}
+    if(!m){const cnt={};for(const l of L.slice(0,60)){const ar=l.match(/^\s*ARTICLE\s+(\d?[A-Z]{1,4}[a-z]?)\s*[-.]?\s*(\d{1,2})\b/);if(ar&&pluCodeOk(ar[1]))cnt[ar[1]]=(cnt[ar[1]]||0)+1}const k=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];if(k)m=k}
     if(!m){for(const l of L.slice(0,6)){const hd=l.match(/\bZONE\s+(\d?[A-Z]{1,4}[A-Za-z0-9+]*)\s*$/);if(hd&&pluCodeOk(hd[1])&&l.length<120){m=hd[1];break}}}
     if(!m){const g=t.slice(0,600).match(/dispositions\s+(?:g[ée]n[ée]rales|communes)|titre\s+i\b|lexique|d[ée]finitions/i);if(g&&!cur)m='__GEN'}
     if(m)cur=m;Z.push(cur)}return Z}
@@ -5200,6 +5204,7 @@ const PLU_CTX=/hauteur|emprise|implantation|recul|retrait|limites?\s+s[ée]parat
 function pluSentences(pages,idx){const S=[];let ctx='',lead='',wasHead=false;for(const i of idx){let t=pluNorm(pages[i]);t=t.replace(/-\n(?=[a-zà-ü])/g,'');
     const L=t.split('\n');let buf='';const flush=()=>{const p=buf.replace(/\s+/g,' ').trim();buf='';if(p.length<12)return;for(const q of p.split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ü•\-–>»«])/)){if(q.length<12||q.length>=700)continue;const isLead=/(?::|\bsoit|\bsuivantes?\s*:?)\s*$/i.test(q)&&q.length<200;S.push({t:q,p:i+1,ctx,lead:isLead?'':lead});if(isLead)lead=q;else if(!/^[•\-–o·▪>]/.test(q))lead=''}};
     for(const l0 of L){const l=l0.trim();if(!l)continue;
+      if(/^ARTICLE\s+\S+/i.test(l)&&l.length<=220){flush();ctx=l;lead='';wasHead=true;continue}
       const head=l.length<=80&&!/[.;,]$/.test(l)&&PLU_CTX.test(l)&&!/\d\s*(m\b|m[èe]tres|%)/.test(l)&&(/^[A-ZÀ-Ü0-9]/.test(l));
       if(head){flush();ctx=l;lead='';wasHead=true;continue}
       if(wasHead&&l.length<=40&&/^[a-zà-ü(]/.test(l)&&!/[.;:,]$/.test(l)){ctx+=' '+l;continue}wasHead=false;
@@ -5208,18 +5213,27 @@ function pluSentences(pages,idx){const S=[];let ctx='',lead='',wasHead=false;for
     flush()}return S}
 const NUM='(\\d{1,3}(?:[,.]\\d{1,2})?)';
 const PLU_TH={
-  h:{kw:/hauteur/i,no:/serres?\b|murs?\b|enrochement|talus|cl[ôo]ture|muret|mur\s+de\s+sout|haie|portail|annexe|abri|piscine|garage|carport|d[ée]pendance|enseigne|antenne|chemin[ée]e|[ée]olienne|panneau|exhaussement|affouillement|sous[- ]plafond|niveau.*plancher|1,80\s*m.*plancher|vide sanitaire|haut(eur)?\s+du\s+rez|seuil/i},
+  h:{kw:/hauteur/i,no:/limites?\s+s[ée]paratives?|en\s+retrait|recul|cours\s+d.eau|serres?\b|murs?\b|enrochement|talus|cl[ôo]ture|muret|mur\s+de\s+sout|haie|portail|annexe|abri|piscine|garage|carport|d[ée]pendance|enseigne|antenne|chemin[ée]e|[ée]olienne|panneau|exhaussement|affouillement|sous[- ]plafond|niveau.*plancher|1,80\s*m.*plancher|vide sanitaire|haut(eur)?\s+du\s+rez|seuil/i},
   emp:{kw:/[Ee]mprise\s+au\s+sol|EMPRISE\s+AU\s+SOL|[Cc]oefficient\s+d.emprise|\bC\.?E\.?S\.?\b(?=[^a-z])/,no:/annexe|abri|piscine|extension\s+(?:mesur|limit)|\bm²/i},
-  r1:{kw:/(voies?|emprises?\s+publiques?|alignement|domaine\s+public|routes?\s+d[ée]partementales?)/i,need:/(recul|retrait|implant|distance|alignement|[ée]difi)/i,no:/limites?\s+s[ée]paratives?|fa[çc]ade\s+sur\s+voie|unit[ée]\s+fonci[èe]re\s+ayant|annexe|abri|piscine|cl[ôo]ture|portail|acc[èe]s\b|stationnement|largeur|plate-forme|chauss[ée]e|desserte|voirie\s+nouvelle|impasse|bande\s+d.implantation|enseigne|r[ée]seau|carrefour/i},
-  r2:{kw:/\bR2\b|limites?\s+s[ée]paratives?|limites?\s+(?:lat[ée]rales|de\s+fond)/i,need:/(recul|retrait|distance|implant|joignant|en\s+limite|sur\s+(?:la|une|les)\s+limite|H\s*\/\s*2|moiti[ée])/i,no:/annexe|abri|piscine|cl[ôo]ture|haie|plantation|arbre|portail/i},
+  r1:{kw:/(voies?|emprises?\s+publiques?|alignement|domaine\s+public|routes?\s+d[ée]partementales?)/i,need:/(recul|retrait|implant|distance|alignement|[ée]difi)/i,no:/limites?\s+s[ée]paratives?|fa[çc]ade\s+sur\s+voie|unit[ée]\s+fonci[èe]re\s+ayant|annexe|abri|piscine|cl[ôo]ture|portail|acc[èe]s\b|stationnement|largeur|plate-forme|chauss[ée]e|desserte|voirie\s+nouvelle|impasse|bande\s+d.implantation|enseigne|r[ée]seau|carrefour|les\s+unes\s+par\s+rapport|m[êe]me\s+unit[ée]\s+fonci|cours\s+d.eau|berges?|ferroviaires?|voies?\s+ferr[ée]es|canal|domaniales?|certaines\s+emprises/i},
+  r2:{kw:/\bR2\b|limites?\s+s[ée]paratives?|limites?\s+(?:lat[ée]rales|de\s+fond)/i,need:/(recul|retrait|distance|implant|joignant|en\s+limite|sur\s+(?:la|une|les)\s+limite|H\s*\/\s*2|moiti[ée]|[ée]difi)/i,no:/annexe|abri|piscine|cl[ôo]ture|haie|(?<!im)plantation|arbre|portail|cours\s+d.eau|ruisseau|berges?|foss[ée]|bois[ée]|voie\s+ferr/i},
   pt:{kw:/pleine\s+terre|espaces?\s+verts?|non\s+imperm[ée]abilis|espaces?\s+libres?|v[ée]g[ée]talis|biotope/i,need:/%/,no:/stationnement|espace\s+public|retrait\s+est\s+pr[ée]sent|marge\s+de\s+recul|bande\s+de|aire\s+de\s+jeux|op[ée]rations?\s+d.ensemble|lotissement|logements/i}};
 function pluScore(s,th,code,fam,codes){codes=codes||[code];let sc=0;const T=PLU_TH[th];const inT=T.kw.test(s.t),inC=T.kw.test(s.ctx||'');if(!inT&&!inC)return-99;if(!inT)sc-=1;const full=s.t+' '+(s.ctx||'');if(T.need&&!T.need.test(full)&&!(th==='h'&&inC&&/\bH\b/.test(s.t)))return-99;if(inC&&!inT&&T.no&&T.no.test(s.ctx))return-99;if(T.no&&T.no.test(s.t))sc-=6;
   if(/\d/.test(s.t))sc+=2;if(/non\s+(r[ée]glement[ée]e?|r[ée]glement[ée]s?)|n.est\s+pas\s+r[ée]glement/i.test(s.t))sc+=3;
   if(/maxim|ne\s+(peut|pourra|doit|devra)\s+(pas\s+)?(exc[ée]der|d[ée]passer)|inf[ée]rieure?\s+ou\s+[ée]gale?|au\s+plus|limit[ée]e?\s+[àa]|minim|au\s+moins|sup[ée]rieure?\s+ou\s+[ée]gale?|[ée]gale?\s+[àa]/i.test(s.t))sc+=3;
   if(th==='h'&&inC&&/\bH\b/.test(s.t))sc+=2;
+  if(/(?:doi(?:t|vent)|devr(?:a|ont))\s+(?:[êe]tre\s+)?(?:implant|[ée]difi|situ|respect)|(?:est|sont)\s+(?:fix[ée]e?s?|limit[ée]e?s?)\s+[àa]/i.test(s.t))sc+=2;
   /* mentions de secteurs : bonus si le secteur cité est le nôtre, malus si c'en est un autre */
   const sect=[...(s.t+' '+(s.lead||'')).matchAll(/\b(?:secteurs?|zones?|sous-secteurs?)\s+((?:\d?[A-Z]{1,4}[A-Za-z0-9+]*(?:\s*(?:,|et|ou)\s*)?)+)/g)].map(m=>m[1].split(/\s*(?:,|et|ou)\s*/)).flat().filter(Boolean);
+  for(const m of (s.t+' '+(s.lead||'')).matchAll(/\(\s*((?:\d?[A-Z]{1,4}[a-z]?\d*)(?:\s*(?:,|et|ou)\s*\d?[A-Z]{1,4}[a-z]?\d*)*)\s*\)/g))for(const c of m[1].split(/\s*(?:,|et|ou)\s*/))if(/^\d?(?:U|AU|A|N)[A-Z]{0,3}(?:[a-z]\d*|\d+)$/.test(c))sect.push(c);
   if(sect.length){if(sect.includes(codes[0]))sc+=4;else if(sect.some(x=>codes.includes(x)))sc+=2;else sc-=5}
+  /* cas particuliers : une commune, une route, un périmètre, les seuls commerces ou activités */
+  const ctxAll=s.t+' '+(s.ctx||'');
+  if(/^\W*(?:sur\s+la\s+commune|dans\s+le\s+cas(?!\s+(?:d.implantation|de\s+retrait|contraire|g[ée]n[ée]ral))|sauf\s+dans|pour\s+les\s+terrains\s+situ|[àa]\s+l.int[ée]rieur\s+d|lorsqu|en\s+bordure\s+d|le\s+long\s+d)/i.test(s.t))sc-=/^\W*sur\s+la\s+commune/i.test(s.t)?6:3;
+  if(th==='r1'&&/\baxe\b|\bR\.?D\.?\s?\d|route\s+(?:de|d.)\s*[A-Z]|autoroute|d[ée]viation|rocade|voies\s+suivantes|ci-apr[èe]s\s+(?:list|d[ée]sign)/.test(s.t))sc-=5;
+  if((th==='emp'||th==='r2'||th==='h')&&/usage\s+exclusif\s+d.activit|constructions?\s+(?:[àa]\s+usage\s+)?d.activit[ée]s|commerces?\b|artisanat|industri|entrep[ôo]t|[ée]quipements?\s+(?:publics|d.int[ée]r[êe]t)/i.test(ctxAll)&&!/habitat|habitation|logement/i.test(s.t))sc-=4;
+  if(/autres\s+(?:territoires|secteurs|communes|zones)|autres\s+voies|toutes\s+les\s+voies|dans\s+(?:tous\s+)?les\s+autres\s+cas|disposition\s+g[ée]n[ée]rale|r[èe]gle\s+g[ée]n[ée]rale|^\W*(?:\d\s*[-–.)]\s*)?r[èe]gle\b/i.test(s.t+' '+(s.ctx||'')))sc+=2;
+  if(/peu(?:t|vent)\s+[êe]tre\s+(?:d[ée]pass[ée]|augment[ée])|recul\s+moindre|est\s+admise\s+(?:dans|en\s+cas)|d[ée]rogation|[àa]\s+titre\s+exceptionnel|sans\s+objet|supprim[ée]\s+par\s+la\s+loi/i.test(s.t))sc-=4;
   if(s.t.length>420)sc-=2;return sc}
 function pluVal(th,t){let m;
   if(/non\s+(r[ée]glement[ée]e?|r[ée]glement[ée]s?)|n.est\s+pas\s+r[ée]glement/i.test(t)&&!/\d+\s*(m\b|m[èe]tres|%)/.test(t))return{none:true};
@@ -5227,14 +5241,15 @@ function pluVal(th,t){let m;
     if(!V.length)return null;const g=V.find(x=>x.ref==='egout')||V.find(x=>x.ref==null)||V[0];const f=V.find(x=>x.ref==='faitage');
     const ref=g.ref||(/fa[îi]tage|sommet|hors\s+tout/i.test(t)&&!/[ée]gout|sabli[èe]re/i.test(t)?'faitage':/[ée]gout|sabli[èe]re|corniche/i.test(t)?'egout':null);return{v:g.ref==='faitage'?null:g.v,ref:ref==='acrotere'?'egout':ref,hF:f?f.v:(ref==='faitage'?g.v:null)}}
   if(th==='emp'||th==='pt'){m=t.match(/(\d{1,3}(?:[,.]\d)?)\s*%/);return m?{v:+m[1].replace(',','.')}:null}
-  if(th==='r1'){const al=/(?:[àa]|sur)\s+l.alignement|en\s+limite\s+(?:de\s+la\s+)?(?:voie|emprise)/i.test(t);const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');if(v<=35)V.push(v)}
+  if(th==='r1'){const al=/(?<!rapport\s)(?<!au\s+moins\s)(?<!minimum\s)(?:[àa]|sur)\s+l.alignement(?!\s+(?:quand|lorsque))|en\s+limite\s+(?:de\s+la\s+)?(?:voie|emprise)/i.test(t);const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');if(v<=35)V.push(v)}
     const rd=/d[ée]partementale|RD\s*\d|nationale/i.test(t);if(!V.length&&al)return{v:0,al:true};if(!V.length)return null;
     const eq=/(?:^|[^a-z])[àa]\s+\d+(?:[,.]\d+)?\s*m(?:[èe]tres?)?\s+(?:de|par\s+rapport)|[ée]gale?\s+[àa]\s+\d|=\s*\d/i.test(t)&&!/minim|au\s+moins|sup[ée]rieur/i.test(t);
     return{v:rd&&V.length>1?Math.min(...V):V[0],rd:rd&&V.length>1?Math.max(...V):null,al,eq}}
   if(th==='r2'){const lim=/joignant|en\s+limite|sur\s+(?:la|une|les|l.une\s+des)\s+limites?|implant[ée]es?\s+(?:en|sur)\s+(?:la\s+)?limite|[ée]gal\s+[àa]\s+0\s*m/i.test(t)&&!/interdit|ne\s+(?:peut|peuvent|doit|doivent)\s+(?:pas\s+)?[êe]tre\s+implant[ée]es?\s+(?:en|sur)/i.test(t);
-    const lim2=/en\s+cas\s+de\s+retrait|si\s+(?:la\s+construction|le\s+b[âa]timent|elles?)\s+(?:n.est|ne\s+sont)\s+pas\s+(?:implant[ée]es?\s+)?(?:en|sur\s+la)\s+limite|[àa]\s+d[ée]faut\s+d.(?:une\s+)?implantation\s+(?:en|sur\s+la)\s+limite|lorsqu.(?:elles?|une\s+construction)\s+ne\s+(?:sont|est)\s+pas\s+(?:implant[ée]e?s?\s+)?en\s+limite/i.test(t);
-    const h2=/H\s*\/\s*2|moiti[ée]\s+de\s+(?:la\s+)?(?:sa\s+|leur\s+)?hauteur|L\s*[=≥>]+\s*H\s*\/\s*2/i.test(t);const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');if(v>0&&v<=20)V.push(v)}
-    if(!V.length&&!h2&&!lim)return null;return{v:h2?'H/2':V.length?Math.min(...V):null,min:h2&&V.length?Math.min(...V):null,lim:lim||lim2}}
+    const lim2=/en\s+cas\s+de\s+retrait|cas\s+d.implantation\s+en\s+retrait|si\s+(?:la\s+construction|le\s+b[âa]timent|elles?)\s+(?:n.est|ne\s+sont)\s+pas\s+(?:implant[ée]es?\s+)?(?:en|sur\s+la)\s+limite|[àa]\s+d[ée]faut\s+d.(?:une\s+)?implantation\s+(?:en|sur\s+la)\s+limite|lorsqu.(?:elles?|une\s+construction)\s+ne\s+(?:sont|est)\s+pas\s+(?:implant[ée]e?s?\s+)?en\s+limite/i.test(t);
+    const h2=/H\s*\/\s*2|moiti[ée]\s+de\s+la\s+diff[ée]rence\s+d.altitude|moiti[ée]\s+de\s+(?:la\s+)?(?:sa\s+|leur\s+)?hauteur|L\s*[=≥>]+\s*H\s*\/\s*2/i.test(t);const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');const bf=t.slice(Math.max(0,m.index-140),m.index);if(/hauteur[^.;]*$/i.test(bf)&&!/(distance|retrait|recul|minimum|au\s+moins)[^.;]*$/i.test(bf.replace(/^.*hauteur/i,'')))continue;if(v>0&&v<=20)V.push(v)}
+    if(!V.length&&!h2&&!lim)return null;const mm=t.match(new RegExp('(?:minimum\\s+(?:de\\s+)?|au\\s+moins\\s+(?:[ée]gale?\\s+[àa]\\s+|de\\s+)?|inf[ée]rieure?\\s+[àa]\\s+)'+NUM+'\\s*(?:m\\b|m[èe]tres?)','i'));const mn=mm?+mm[1].replace(',','.'):null;
+    return{v:h2?'H/2':V.length?(mn!=null&&V.includes(mn)?mn:Math.min(...V)):null,min:h2&&V.length?(mn!=null?mn:Math.min(...V)):null,lim:lim||lim2}}
   return null}
 function pluRead(pages0,lib,range){const fx=pluFixFont(pages0.map(pluNorm));if(fx.shifted)return{code:null,fam:false,runs:0,pages:[],th:{},illisible:true};const pages=pluClean(fx);let ch=pluChapter(pages,lib);if(!ch.pages.length&&range){const ix=[];for(let i=range[0];i<Math.min(range[1],pages.length);i++)ix.push(i);ch={code:pluCodes(lib).slice(-1)[0]||lib,pages:ix,zones:ch.zones,fam:false}}const res={code:ch.code,fam:!!ch.fam,runs:ch.runs||1,pages:ch.pages.map(i=>i+1),th:{}};if(!ch.pages.length){const w=(pages.join(' ').match(/\b(de|la|les|des|et|en|du)\b/gi)||[]).length;if(w<pages.length*8)res.illisible=true;return res}
   const S=pluSentences(pages,ch.pages);const gen=pluGenPages(ch.zones);const SG=gen.length?pluSentences(pages,gen):[];const LC=pluCodes(lib);const fam=LC.slice(-1)[0];
@@ -5245,7 +5260,7 @@ function pluRead(pages0,lib,range){const fx=pluFixFont(pages0.map(pluNorm));if(f
     if(th==='r2'&&val&&!val.lim&&src==='zone'&&best.slice(0,4).some(s=>s.sc>=2&&/joignant\s+la\s+limite|en\s+limite\s+s[ée]parative|sur\s+(?:la|une|les)\s+limites?\s+s[ée]parative/i.test(s.t)&&!/interdit/i.test(s.t)))val.lim=true;
     res.th[th]={val,src,q:top.map(s=>({t:(s.lead?s.lead+' … ':'')+s.t,p:s.p,sc:s.sc}))}}
   return res}
-const PLU_TXT='atelier-plu-txt-v1',PLU_AV=1;
+const PLU_TXT='atelier-plu-txt-v1',PLU_AV=2;
 /* texte complet du règlement, gardé dans le cache du navigateur (une seule lecture par version du document) */
 async function pluFullText(url,onProg){
   try{const c=await caches.open(PLU_TXT);const r=await c.match(url);if(r){const j=await r.json();if(j&&j.pages&&j.pages.length)return j}}catch(e){}
@@ -5305,6 +5320,7 @@ async function readReglement(){
     const prog=(m,f)=>{const a=$('#ppMsg'),b=$('#ppBar');if(a)a.textContent=m;if(b)b.style.width=Math.round((f||0)*100)+'%'};
     let A=null;{const R0=feuZoneR();if(!R0||R0.auto)try{A=await pluAuto(prog)}catch(e){}}
     const R=await reglementZone(url,L,prog);
+    if(A&&A.pages){try{const T=await pluFullText(url,prog);R.pages=T.pages;R.range=[A.pages[0]-1,A.pages[1]];R.label=A.code||R.label}catch(e){}}
     const filled=R.pages.filter(Boolean);const chars=filled.join('').replace(/\s/g,'').length;
     if(filled.length&&chars<filled.length*40){body.innerHTML=`<div class="pp-warn">Ce règlement est une image numérisée : son texte ne peut pas être lu automatiquement. <a href="${esc(url)}" target="_blank" rel="noopener">Ouvrez le PDF</a> et cherchez le chapitre de la zone ${esc(L)}.</div>`;return}
     let paras,warn='';
