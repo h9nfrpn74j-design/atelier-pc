@@ -633,6 +633,9 @@ body[data-mode="dp-facade"] .pc-only,body[data-mode="dp-toiture"] .pc-only{displ
 @media print{.al-h{display:none!important}}.wz-masse .al-h{display:none}
 /* Sur place : caméra et placement */
 .wz-ab{display:grid;gap:6px}.wz-ab>b{font-size:13px}.wz-chips{display:flex;flex-wrap:wrap;gap:6px}.wz-chips button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 12px;font:500 13px var(--f-ui);cursor:pointer}.wz-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ai-card{border:1.5px dashed var(--line,#ccc);border-radius:12px;padding:10px 12px;margin:-4px 0 12px;display:grid;gap:6px}.ai-card .hint{display:block}.ai-card .hint.bad{color:#C0392B;font-weight:600}
+.ai-row{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}.ai-row img{width:110px;border-radius:8px;display:block}.ai-choice{display:grid;gap:4px;margin-top:4px;font-size:14px}.ai-choice label{display:flex;gap:6px;align-items:center}
+.ai-help{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:14px}.ai-help>div{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:10px;max-width:420px;max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}.ai-help b{font-size:16px}.ai-help ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px;line-height:1.4}.ai-help .btns{display:grid;gap:8px}.ai-help pre{white-space:pre-wrap;font-size:12.5px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));padding:8px;border-radius:8px;margin:6px 0 0}
 .wz-quit{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.wz-quit>div{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px;display:grid;gap:10px;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.wz-quit b{font-size:16px}.wz-quit .btns{display:grid;gap:8px}
 .wz-rules{display:grid;gap:2px;border-radius:10px;padding:10px 12px;font-size:13px}.wz-rules.ok{background:#EEF7F1;background:color-mix(in srgb,#3fa66a 12%,var(--panel));color:var(--ok)}.wz-rules.bad{background:#FBF0EE;background:color-mix(in srgb,#c0392b 12%,var(--panel));color:var(--bad)}.wz-rules .hint{color:var(--muted)}
 .wz-place{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}.wz-place>b{font-size:14px}.wz-big2{width:100%;min-height:46px;font-weight:600}.wz-okline{color:var(--ok);font-weight:600;font-size:13px}
@@ -1606,7 +1609,7 @@ function packS(){const o=S.onsite&&S.onsite.shot,o2=S.onsite&&S.onsite.shot2;con
 /* défense : aucun texte du dossier (fichier, lien partagé, données publiques) ne doit pouvoir glisser de balise HTML dans l'affichage */
 function deFang(o,d=0){if(!o||typeof o!=='object'||d>14)return o;for(const k in o){const v=o[k];if(typeof v==='string'){if(!v.startsWith('data:')&&/<[A-Za-z\/!?]/.test(v))o[k]=v.replace(/<(?=[A-Za-z\/!?])/g,'‹')}else if(v&&typeof v==='object')deFang(v,d+1)}return o}
 function unpackS(x){deFang(x);if(x&&x.onsite&&x.onsite.shot&&x.onsite.shot.img==='@p7')x.onsite.shot.img=x.photos&&x.photos.p7||null;if(x&&x.onsite&&x.onsite.shot2&&x.onsite.shot2.img==='@p8')x.onsite.shot2.img=x.photos&&x.photos.p8||null;return x}
-function saveLocal(){if(ESSAI){try{const el=$('#savedInd');if(el){el.dataset.st='demo';el.textContent='Mode essai : rien n\'est enregistré'}}catch(e){}return}if(typeof idbSave==='function')idbSave();if(typeof histRecord==='function'){histRecord();savedUI(S.demo?'demo':'saving')}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('atelier-pc',packS())}catch(e){try{const c=JSON.parse(JSON.stringify(S));for(const k of['p7','p8','ins','insImg'])c.photos[k]=null;if(c.onsite)c.onsite.shot=null;localStorage.setItem('atelier-pc',JSON.stringify(c));
+function saveLocal(){if(ESSAI){try{const el=$('#savedInd');if(el){el.dataset.st='demo';el.textContent='Mode essai : rien n\'est enregistré'}}catch(e){}return}if(typeof idbSave==='function')idbSave();if(typeof histRecord==='function'){histRecord();savedUI(S.demo?'demo':'saving')}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('atelier-pc',packS())}catch(e){try{const c=JSON.parse(JSON.stringify(S));for(const k of['p7','p8','ins','insImg','aiImg','aiImg2'])c.photos[k]=null;if(c.onsite)c.onsite.shot=null;localStorage.setItem('atelier-pc',JSON.stringify(c));
   if(!quotaWarned&&!window.indexedDB){quotaWarned=true;toast('Vos images sont trop lourdes pour la sauvegarde automatique du navigateur. Elles restent affichées : utilisez « Enregistrer » pour les conserver dans un fichier projet.',8000)}}catch(_){}}},400)}
 
 /* ================= Géométrie locale ================= */
@@ -3089,7 +3092,7 @@ async function variantsOpen(){const sh=S.onsite&&S.onsite.shot;const M=$('#varM'
   box.innerHTML=html.map((x,i)=>`<div class="var-it"><div class="var-im">${x.img}</div><b>${i?'Variante '+i:'Actuel'}</b><small>${esc(x.o.facade)} · menuiseries ${esc(x.o.menuis.toLowerCase())}</small>${i?`<button class="btn sm primary" type="button" data-varpick="${i}">Choisir</button>`:'<span class="hint">Projet actuel</span>'}</div>`).join('');
   box.onclick=e=>{const b=e.target.closest('[data-varpick]');if(!b)return;Object.assign(S.projet,html[+b.dataset.varpick].o);M.hidden=true;fillInputs();renderAll();save();toast('Variante appliquée. L\'insertion se met à jour.')}}
 /* --- export pleine définition --- */
-async function insExportHD(){const ph=S.photos;const sh=S.onsite&&S.onsite.shot;try{let url=ph.insImg;if(sh&&ph.insFromShot){toast('Calcul de l\'image en pleine définition…',2500);url=await shotComposite(sh)}if(!url){toast('Pas encore d\'insertion sur photo : prenez ou importez une photo du terrain puis placez le projet.');return}
+async function insExportHD(){const ph=S.photos;const sh=S.onsite&&S.onsite.shot;try{let url=ph.insImg;if(insIsAI())url=insShown();else if(sh&&ph.insFromShot){toast('Calcul de l\'image en pleine définition…',2500);url=await shotComposite(sh)}if(!url){toast('Pas encore d\'insertion sur photo : prenez ou importez une photo du terrain puis placez le projet.');return}
   const b=await (await fetch(url)).blob();saveBlob(b,'insertion-PCMI6.jpg')}catch(e){toast('Export impossible : '+e.message)}}
 function hexMix(a,b,t){const p=h=>{h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0)};const A=p(a),B=p(b);return'#'+A.map((x,i)=>Math.round(x*(1-t)+B[i]*t).toString(16).padStart(2,'0')).join('')}
 /* brume atmosphérique : plus la maison est loin, plus elle prend la couleur du ciel */
@@ -3346,9 +3349,83 @@ function refSVG(sh){const segs=refSegs();if(!segs.length)return'';const cam=calC
 
 function i3dSetQuiet(sh){S.onsite=S.onsite||{};S.onsite[I3.k]=sh;const ph=S.photos;const G=shotGeom(sh);
   if(I3.k==='shot2'){ph.p8=sh.img;ph.p8pos=toLL(...G.cw);ph.p8dir=Math.round(G.h)}else if(!ph.p7||ph.p7FromShot){ph.p7=sh.img;ph.p7FromShot=true;ph.p7pos=toLL(...G.cw);ph.p7dir=Math.round(G.h)}save()}
+/* ================= Rendu réaliste par IA générative (Gemini, dans l'appli de Google) =================
+   L'appli ne parle pas à Gemini : elle prépare l'image calée + une consigne stricte, l'utilisateur la passe
+   dans Gemini puis réimporte le résultat. On vérifie ensuite que la maison n'a pas bougé. */
+function aiShot(k){return S.onsite&&S.onsite[k]}
+function aiF(k){return k==='shot2'?'2':''}
+function aiBase(k){const ph=S.photos;return k==='shot2'?(ph.insFromShot2&&ph.insImg2):(ph.insFromShot&&ph.insImg)}
+function aiBaseKey(k){const sh=aiShot(k);return sh?onsiteKey()+JSON.stringify(sh.pose||{}):''}
+function aiState(k){const ph=S.photos,f=aiF(k);const img=ph['aiImg'+f];if(!img)return null;return{img,use:ph['aiUse'+f]!==false,stale:ph['aiKey'+f]!==aiBaseKey(k),q:ph['aiQ'+f]||null}}
+/* image d'insertion montrée dans le dossier : Gemini si choisie et encore à jour, sinon la 3D */
+function insShown(far){const ph=S.photos;const k=far?'shot2':'shot';const base=far?ph.insImg2:ph.insImg;if(!aiBase(k))return base;const a=aiState(k);return a&&a.use&&!a.stale?a.img:base}
+function insIsAI(far){const ph=S.photos;const v=insShown(far);return!!v&&v!==(far?ph.insImg2:ph.insImg)}
+function aiPrompt(k){const P=S.projet||{};const N={maison:'une maison individuelle neuve',garage:'un garage',abri:'un abri de jardin',extension:'une extension de maison',carport:'un carport',piscine:'une piscine'};
+  const clo=[...new Set((S.clo||[]).map(c=>(c.kind==='portail'||c.kind==='portillon')?`${KLBL[c.kind].toLowerCase()} ${(PORT_STYLES[c.style]||'').toLowerCase()}${c.mat?' en '+c.mat.toLowerCase():''}`:`${(CLO_STYLES[c.style]||KLBL[c.kind]||'clôture').toLowerCase()} de ${fmt(c.h||1.5,1)} m`))];
+  let veg='';try{veg=vegeTxt()}catch(e){}
+  const keep=['- Ne pas déplacer, agrandir, réduire ni déformer la construction : même silhouette, même emplacement, même hauteur, même forme et même pente de toit.',
+    '- Garder exactement les mêmes fenêtres et portes, en même nombre et aux mêmes endroits.'];
+  if(P.facade)keep.push(`- Façades : ${P.facade}.`);if(P.couv)keep.push(`- Toiture : ${P.couv}.`);if(P.menuis)keep.push(`- Menuiseries : ${P.menuis}.`);
+  keep.push('- Ne rien changer au reste de la photo : ciel, maisons voisines, arbres, voitures, route. Même cadrage et même format d\'image, sans recadrer.','- N\'ajouter ni texte, ni personne, ni objet.');
+  const better=['- Matières réalistes (enduit, tuiles, vitrages avec de légers reflets), lumière et ombres accordées à celles de la photo.','- Contact naturel avec le sol : pied de mur, terre ou pelouse, sans flotter.'];
+  if(clo.length)better.push(`- Clôture prévue : ${clo.join(', ')}.`);if(veg)better.push(`- Plantations prévues : ${veg}, encore jeunes.`);
+  return[`Retouche cette photo pour que la construction dessinée en 3D ressemble à une vraie construction photographiée, comme si elle existait déjà.`,`C'est ${N[P.nature]||'une construction neuve'} pour un permis de construire : l'image doit rester fidèle au projet.`,'','À RESPECTER STRICTEMENT :',...keep,'','À AMÉLIORER :',...better].join('\n')}
+function aiFile(url,name){const [h,b64]=url.split(',');const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const type=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg';return new File([u],name,{type})}
+async function aiCopy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){}try{const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(e){return false}}
+function aiSend(k){const base=aiBase(k);if(!base){toast('Faites d\'abord l\'insertion sur la photo.');return}
+  const txt=aiPrompt(k);const copyP=aiCopy(txt);const file=aiFile(base,k==='shot2'?'insertion-lointaine.jpg':'insertion.jpg');
+  const canShare=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
+  const old=$('#aiHelp');if(old)old.remove();const d=document.createElement('div');d.id='aiHelp';d.className='ai-help';d.setAttribute('role','dialog');d.setAttribute('aria-label','Rendu réaliste avec Gemini');
+  d.innerHTML=`<div><b>✨ Rendu réaliste avec Gemini</b>
+    <ol><li>${canShare?'Touchez <b>Partager l\'image</b> et choisissez <b>Gemini</b>. S\'il n\'apparaît pas : « Enregistrer l\'image », puis ouvrez Gemini et ajoutez la photo avec le <b>+</b>.':'Touchez <b>Enregistrer l\'image</b> : Gemini s\'ouvre dans un nouvel onglet. Ajoutez-y l\'image enregistrée.'}</li>
+    <li>Dans Gemini, <b>collez la consigne</b> (appui long → Coller) et envoyez. <span id="aiCopied">Elle est déjà copiée.</span></li>
+    <li>Enregistrez l'image que Gemini vous rend (appui long sur l'image → Enregistrer).</li>
+    <li>Revenez ici et touchez <b>2. Importer l'image de Gemini</b>.</li></ol>
+    <div class="btns"><button class="btn primary" type="button" data-aih="share">${canShare?'📤 Partager l\'image':'💾 Enregistrer l\'image'}</button><button class="btn" type="button" data-aih="copy">📋 Copier la consigne</button><button class="btn" type="button" data-aih="close">Fermer</button></div>
+    <details><summary>Voir la consigne</summary><pre>${esc(txt)}</pre></details>
+    <span class="hint">Votre image est envoyée chez Google par vous-même, depuis l'appli Gemini. Atelier PC n'envoie rien.</span></div>`;
+  document.body.appendChild(d);copyP.then(ok=>{const c=$('#aiCopied');if(c&&!ok)c.textContent='(Touchez « Copier la consigne » d\'abord.)'});
+  d.onclick=async e=>{const b=e.target.closest('[data-aih]');if(e.target===d||(b&&b.dataset.aih==='close')){d.remove();return}if(!b)return;
+    if(b.dataset.aih==='copy'){const ok=await aiCopy(txt);toast(ok?'Consigne copiée.':'Copie impossible : ouvrez « Voir la consigne » et copiez-la à la main.');return}
+    if(canShare){navigator.share({files:[file]}).catch(()=>{})}else{saveBlob(file,file.name);setTimeout(()=>window.open('https://gemini.google.com/app','_blank','noopener'),400)}}}
+/* comparaison du rendu Gemini avec la 3D : contours dans la zone de la maison, reste de la photo */
+function aiGray(src,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+  const L=new Float32Array(w*h),C=new Float32Array(w*h*3);for(let i=0;i<w*h;i++){L[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];C[i*3]=d[i*4];C[i*3+1]=d[i*4+1];C[i*3+2]=d[i*4+2]}return{L,C}}
+function aiEdges(L,w,h){const E=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;
+  const gx=L[i-w+1]+2*L[i+1]+L[i+w+1]-L[i-w-1]-2*L[i-1]-L[i+w-1],gy=L[i+w-1]+2*L[i+w]+L[i+w+1]-L[i-w-1]-2*L[i-w]-L[i-w+1];E[i]=Math.hypot(gx,gy)}return E}
+async function aiCheck(cv,base,sh){const w=160,h=Math.max(8,Math.round(w*base.naturalHeight/base.naturalWidth));
+  const A=aiGray(cv,w,h),B=aiGray(base,w,h);let P=null;try{P=aiGray(await loadImg(sh.img),w,h)}catch(e){}
+  let hull=null;try{hull=shotSilhouette(sh)}catch(e){}if(!hull)return{ok:true,bgOk:true,score:1};
+  const xs=hull.map(q=>q[0]*w/sh.w),ys=hull.map(q=>q[1]*h/sh.h);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const mx=(x1-x0)*.12,my=(y1-y0)*.12;
+  x0=Math.max(2,Math.floor(x0-mx));x1=Math.min(w-3,Math.ceil(x1+mx));y0=Math.max(2,Math.floor(y0-my));y1=Math.min(h-3,Math.ceil(y1+my));if(x1-x0<4||y1-y0<4)return{ok:true,bgOk:true,score:1};
+  const EA=aiEdges(A.L,w,h),EB=aiEdges(B.L,w,h),EP=P?aiEdges(P.L,w,h):null;
+  const corr=(E1,E2,dx,dy)=>{let n=0,s1=0,s2=0,s11=0,s22=0,s12=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const a=E1[Y*w+X],b=E2[y*w+x];n++;s1+=a;s2+=b;s11+=a*a;s22+=b*b;s12+=a*b}const v=(s11-s1*s1/n)*(s22-s2*s2/n);return v>0?(s12-s1*s2/n)/Math.sqrt(v):0};
+  let best=-1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)best=Math.max(best,corr(EA,EB,dx,dy));const vp=EP?corr(EA,EP,0,0):0;
+  let ds=0,dn=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x>=x0&&x<=x1&&y>=y0&&y<=y1)continue;const i=(y*w+x)*3;ds+=Math.abs(A.C[i]-B.C[i])+Math.abs(A.C[i+1]-B.C[i+1])+Math.abs(A.C[i+2]-B.C[i+2]);dn+=3}const bg=dn?ds/dn:0;
+  return{score:+best.toFixed(2),vsPhoto:+vp.toFixed(2),bg:+bg.toFixed(1),ok:best>=AI_TH&&best>vp+0.05,bgOk:bg<AI_BG}}
+const AI_TH=0.55,AI_BG=20;
+async function aiImport(k,file){if(!file)return;const ph=S.photos,f=aiF(k);const base=aiBase(k),sh=aiShot(k);if(!base||!sh){toast('Faites d\'abord l\'insertion sur la photo.');return}
+  toast('Vérification de l\'image de Gemini…',4000);
+  try{const url=await importImage(file,3200);const b=await loadImg(base);const W=b.naturalWidth,H=b.naturalHeight;const im=await loadImg(url);
+    const a=W/H,r=im.naturalWidth/im.naturalHeight;let sx=0,sy=0,sw=im.naturalWidth,sh2=im.naturalHeight;if(r>a){sw=sh2*a;sx=(im.naturalWidth-sw)/2}else{sh2=sw/a;sy=(im.naturalHeight-sh2)/2}
+    const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,sx,sy,sw,sh2,0,0,W,H);
+    const q=await aiCheck(c,b,sh);q.crop=+Math.abs(r/a-1).toFixed(2);
+    ph['aiImg'+f]=c.toDataURL('image/jpeg',0.9);ph['aiKey'+f]=aiBaseKey(k);ph['aiQ'+f]=q;ph['aiUse'+f]=q.ok;
+    save();renderAll();if(!$('#wiz').hidden)wzRender();
+    toast(q.ok?'Image de Gemini vérifiée : la maison est à sa place. C\'est elle qui va dans le dossier.':'⚠ Gemini semble avoir déplacé ou déformé la maison : la version 3D exacte reste dans le dossier. Vous pouvez choisir la version Gemini quand même.',8000)}
+  catch(e){toast('Image illisible : '+e.message)}}
+function aiCardHTML(k){if(!aiBase(k))return'';const a=aiState(k);let body;
+  if(!a)body=`<span class="hint">Facultatif. Gemini (l'appli de Google) retouche votre insertion pour qu'elle ressemble à une vraie photo. La maison reste à sa place.</span>`;
+  else if(a.stale)body=`<span class="hint bad">⚠ Le projet ou le calage a changé depuis : la version 3D exacte est utilisée. Refaites le rendu Gemini.</span>`;
+  else body=`<div class="ai-row"><img src="${a.img}" alt="Rendu Gemini"><div>${a.q&&!a.q.ok?'<span class="hint bad">⚠ La maison semble déplacée ou déformée par Gemini.</span>':'<span class="hint">✓ La maison est à sa place.</span>'}${a.q&&a.q.bgOk===false?'<span class="hint bad">⚠ Gemini a aussi modifié le reste de la photo.</span>':''}
+    <div class="ai-choice"><b>Dans le dossier :</b><label><input type="radio" name="aiu${k}" data-aiuse="${k}" value="1" ${a.use?'checked':''}> Version Gemini</label><label><input type="radio" name="aiu${k}" data-aiuse="${k}" value="0" ${a.use?'':'checked'}> Version 3D exacte</label></div></div></div>`;
+  return`<div class="ai-card"><b>✨ Plus réaliste avec Gemini</b>${body}<div class="btns"><button class="btn sm" type="button" data-aisend="${k}">1. Envoyer à Gemini</button><label class="btn sm">2. Importer l'image de Gemini<input type="file" accept="image/*,.heic,.heif" data-aiimp="${k}" hidden></label>${a?`<button class="btn sm" type="button" data-aidel="${k}">Retirer</button>`:''}</div></div>`}
+function aiRefresh(){save();renderAll();if(!$('#wiz').hidden)wzRender()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aisend],[data-aidel]');if(!b)return;if(b.dataset.aisend){aiSend(b.dataset.aisend);return}const f=aiF(b.dataset.aidel);for(const x of['aiImg','aiKey','aiQ','aiUse'])delete S.photos[x+f];aiRefresh()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.aiimp){const f=t.files[0];t.value='';aiImport(t.dataset.aiimp,f)}else if(t.dataset.aiuse){S.photos['aiUse'+aiF(t.dataset.aiuse)]=t.value==='1';aiRefresh()}});
 function i3dCardHTML(){const o=S.onsite||{};const done=!!(S.photos.insFromShot&&S.photos.insImg);const has=!!o.shot;
   return`<div class="wz-card ${done?'ok':''}" style="border:1.5px solid var(--accent)"><b>${done?'✓ Insertion sur photo faite':'Dernière étape : l\'insertion 3D'}</b>${done?'Vous pouvez la reprendre à tout moment : elle suit les modifications du projet.':has?'Votre photo est prête : posez-y le projet en 3D, en le faisant glisser au doigt.':'Sur place, visez le terrain avec le téléphone : le projet apparaît en 3D dans la caméra, vous déclenchez. Sinon, une vue de principe est utilisée.'}
-    ${done?`<img src="${S.photos.insImg}" alt="Insertion du projet" style="display:block;width:100%;max-height:220px;object-fit:contain;margin-top:8px;border-radius:6px;background:#000">`:''}
+    ${done?`<img src="${insShown()}" alt="Insertion du projet" style="display:block;width:100%;max-height:220px;object-fit:contain;margin-top:8px;border-radius:6px;background:#000">`:''}
     <div class="btns" style="margin-top:8px">${done?'':'<button class="btn primary" type="button" id="wzAr">📷 Viser sur place</button>'}<button class="btn" type="button" id="wzI3d">${done?'Retoucher l\'insertion':has?'Ouvrir l\'insertion 3D':'J\'ai déjà une photo'}</button></div></div>`}
 
 /* ================= Partie ouverte (abri sur poteaux dans le prolongement) ================= */
@@ -4368,7 +4445,7 @@ function sheetHTML0(sh){
   const P=S.projet;
   switch(sh.id){
   case'pres':{const P=S.projet,sf=surfaces(),h=heights();let dem=0;try{dem=exDem().reduce((a,e)=>a+exArea(e),0)}catch(e){}
-    const img=S.photos&&S.photos.insImg;let hero,cap;if(img){hero=`<img src="${img}" alt="">`;cap='Insertion du projet dans son site'}else{let v='';try{v=insertionSVG(true).svg}catch(e){}hero=v;cap='Vue de principe du projet'}
+    const img=S.photos&&insShown();let hero,cap;if(img){hero=`<img src="${img}" alt="">`;cap='Insertion du projet dans son site'}else{let v='';try{v=insertionSVG(true).svg}catch(e){}hero=v;cap='Vue de principe du projet'}
     const K=[['Emprise au sol',fmt(sf.emprise,0),'m²'],['Surface de plancher',fmt(sf.sdp,0),'m²'],...(h.ok||h.hE?[['Hauteur à l\'égout',fmt(h.hE,2),'m'],...(P.toit!=='plat'?[['Hauteur au faîtage',fmt(h.hF,2),'m']]:[])]:[]),...(dem>0.5?[['Démolitions',fmt(dem,0),'m²']]:[['Terrain',fmt(parcelArea(),0),'m²']])];
     const L=exportSheets().filter(x=>x.id!=='pres');const D=S.dem,T=S.terrain;
     return`${demoMark()}<div class="draw"><div class="pres-hero"><figure class="pres-img" style="margin:0">${hero}<figcaption>${cap}</figcaption></figure>
@@ -4415,9 +4492,9 @@ function sheetHTML0(sh){
     const F2=pair.map(s=>facadeSVG(s,W,H,sc));SCALEINFO.pcmi5={sc,auto:autoSc,forced:!!(ov&&ov!=='auto'),fits:sd.every(s=>facadeSVG(s,W,H,sc).fits)};
     return`${demoMark()}<div class="draw"><div class="${solo?'fac1':'fac2'}">${F2.map((f,i)=>`<div class="cell"><h4>${sideName(pair[i])}</h4>${f.svg}</div>`).join('')}</div></div>${cart(sh,'1/'+sc,`<div class="c-h">Matériaux et teintes</div>${matLegend()}${mode()==='pc'&&exDem().length&&S.ui.facDem!==false&&sh.id==='pcmi5a'?lg(`<rect x="2" y="2" width="32" height="12" fill="none" stroke="#AE3328" stroke-width="1.4" stroke-dasharray="4 2"/>`,'Silhouette des constructions démolies (pour comparaison)'):''}<p class="xref">Voir PCMI2 (toiture en plan), PCMI3 (coupes), PCMI6 (insertion).</p>`)}`}
   case'pcmi6':{const ph=S.photos;
-    if(ph.insMode==='image'){const one=ph.insImg?`<div class="photo-area"><img src="${sketchOf(ph.insImg)}" alt="Insertion du projet" style="${ph.insFit==='cover'?'width:100%;height:100%;object-fit:cover':''}"></div>`:'';const ab=one&&abOn();const inner=ab?abHTML(sketchOf(insBefore()),one):ph.insImg?one:`<div class="photo-area"><div class="photo-empty">Importez votre image d'insertion (étape 04, « Importer mon image »).</div></div>`;
+    if(ph.insMode==='image'){const one=ph.insImg?`<div class="photo-area"><img src="${sketchOf(insShown())}" alt="Insertion du projet" style="${ph.insFit==='cover'?'width:100%;height:100%;object-fit:cover':''}"></div>`:'';const ab=one&&abOn();const inner=ab?abHTML(sketchOf(insBefore()),one):ph.insImg?one:`<div class="photo-area"><div class="photo-empty">Importez votre image d'insertion (étape 04, « Importer mon image »).</div></div>`;
       const pv=ph.pv6pos?' Point de vue I reporté sur le plan de masse (PCMI2).':'';
-      return`${demoMark()}<div class="draw" style="display:block" data-sheet="ins">${inner}</div>${cart(sh,'Sans échelle',`<p style="margin:0">Insertion du projet dans son environnement${ab?' : état actuel et état projeté, depuis le même point de vue':''}.${pv}</p><p style="margin:0">Volumes, matériaux et teintes conformes aux plans PCMI2 et PCMI5.</p>`)}`}
+      return`${demoMark()}<div class="draw" style="display:block" data-sheet="ins">${inner}</div>${cart(sh,'Sans échelle',`<p style="margin:0">Insertion du projet dans son environnement${ab?' : état actuel et état projeté, depuis le même point de vue':''}.${pv}</p><p style="margin:0">Volumes, matériaux et teintes conformes aux plans PCMI2 et PCMI5.${insIsAI()?' Rendu photographique retouché par IA à partir de la maquette 3D calée sur la photo.':''}</p>`)}`}
     const I=insertionSVG(!ph.ins);const IC=I.IC;
     const cam=`point de vue I du plan de masse, à ${fmt(IC.dist,0)} m de la construction, hauteur d'œil ${fmt(IC.eye)} m, focale ${IC.focal} mm`;
     const filt=`brightness(${(ph.insLum??100)/100}) saturate(${(ph.insSat??90)/100}) contrast(${(ph.insCon??100)/100})`;
@@ -4427,7 +4504,7 @@ function sheetHTML0(sh){
       :`<div class="ins-env">${I.svg}<div class="ins-note">Vue de principe générée à partir du terrain. Ajoutez une photo prise depuis le point I, ou importez votre propre image d'insertion (étape 04).</div></div>`;
     return`${demoMark()}<div class="draw" style="display:block" data-sheet="ins">${inner}</div>${cart(sh,'Sans échelle',`<p style="margin:0">Insertion du projet dans son environnement, en perspective depuis le ${esc(cam)}.${ab?' En haut l\'état actuel, en bas l\'état projeté.':''}</p><p style="margin:0">Volumes, matériaux et teintes conformes aux plans PCMI2 et PCMI5.</p>`)}`}
   case'pcmi6b':{const ph=S.photos;const pv=ph.p8pos?` Point de vue reporté sur le plan de masse (photo ${mode()==='pc'?'PCMI8':'DPC8'}).`:'';
-    return`${demoMark()}<div class="draw" style="display:block" data-sheet="ins">${ph.insImg2&&abOn(true)?abHTML(insBefore(true),`<div class="photo-area"><img src="${ph.insImg2}" alt="Insertion, vue lointaine"></div>`):`<div class="photo-area">${ph.insImg2?`<img src="${ph.insImg2}" alt="Insertion, vue lointaine">`:'<div class="photo-empty">Vue lointaine à prendre (étape 04).</div>'}</div>`}</div>${cart(sh,'Sans échelle',`<p style="margin:0">Insertion du projet dans le paysage lointain${ph.insImg2&&abOn(true)?' : état actuel et état projeté':''}.${pv}</p><p style="margin:0">Volumes, matériaux et teintes conformes aux plans de masse et de façades.</p>`)}`}
+    return`${demoMark()}<div class="draw" style="display:block" data-sheet="ins">${ph.insImg2&&abOn(true)?abHTML(insBefore(true),`<div class="photo-area"><img src="${insShown(true)}" alt="Insertion, vue lointaine"></div>`):`<div class="photo-area">${ph.insImg2?`<img src="${insShown(true)}" alt="Insertion, vue lointaine">`:'<div class="photo-empty">Vue lointaine à prendre (étape 04).</div>'}</div>`}</div>${cart(sh,'Sans échelle',`<p style="margin:0">Insertion du projet dans le paysage lointain${ph.insImg2&&abOn(true)?' : état actuel et état projeté':''}.${pv}</p><p style="margin:0">Volumes, matériaux et teintes conformes aux plans de masse et de façades.</p>`)}`}
   case'pcmi7':case'pcmi8':{const key=sh.id==='pcmi7'?'p7':'p8';const ph=S.photos[key];
     return`${demoMark()}<div class="draw" style="display:block"><div class="photo-area">${ph?`<img src="${ph}" alt="">`:`<div class="photo-empty">Ajoutez la photographie de l'environnement ${key==='p7'?'proche':'lointain'} (étape 04).</div>`}</div></div>${cart(sh,'Sans échelle',`<p style="margin:0">${key==='p7'?'Photographie permettant de situer le terrain dans son environnement proche.':'Photographie permettant de situer le terrain dans le paysage lointain.'}</p><p style="margin:0">Point de vue n°${key==='p7'?'7':'8'} reporté sur le plan de masse (PCMI2)${S.photos[key+'pos']?`, direction ${CARD[Math.round(S.photos[key+'dir']/45)%8].toLowerCase()}`:''}.</p>`)}`}
   case'pcmi4':{S.noticeAdd=S.noticeAdd||{};if(S.noticeEdited&&S.notice&&!S.noticeAdd.__migr){S.noticeAdd.__migr=1}
@@ -7041,9 +7118,11 @@ function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const 
     h=`<p>Prenez les photos depuis la rue, devant le terrain. Pour l'insertion, la caméra montre directement le projet en 3D à sa place : <b>visez, ajustez du doigt si besoin, déclenchez</b>. C'est tout.</p>
       <div class="wz-ph ${shot?'ok':''}"><div class="th">${insT?`<img src="${insT}" alt="">`:'<span>📷</span>'}</div><div><b>Insertion du projet (${tag}6)</b><span class="hint">${shot?'Faite. Elle suivra toute seule les modifications du projet.':'Sur place, à 10 ou 20 m du terrain, dans la rue. Le projet apparaît dans la caméra : déclenchez quand il est bien placé.'}</span>
         <div class="btns"><button class="btn sm ${shot?'':'primary'}" type="button" data-wzshot="shot">${shot?'Refaire sur place':'📷 Viser sur place'}</button><label class="btn sm">Choisir une photo<input type="file" accept="image/*,.heic,.heif" data-wzshotf="shot" hidden></label></div></div></div>
+      ${aiCardHTML('shot')}
       ${card('p7',`Environnement proche (${tag}7)`,ph.p7FromShot?'Pour l\'instant, c\'est la photo de l\'insertion. Mieux : une autre photo prise à quelques mètres, qui montre le terrain et les maisons voisines.':'Depuis la rue, à quelques mètres : le terrain et les constructions voisines.')}
       <div class="wz-ph ${far?'ok':''}"><div class="th">${far?`<img src="${ph.insImg2||far.img}" alt="">`:'<span>🔭</span>'}</div><div><b>Environnement lointain (${tag}8)</b><span class="hint">Reculez de 30 à 100 m. Elle pourra aussi recevoir une seconde insertion, appréciée des mairies.</span>
         <div class="btns"><button class="btn sm" type="button" data-wzshot="shot2">${far?'Refaire sur place':'📷 Viser sur place'}</button><label class="btn sm">Choisir une photo<input type="file" accept="image/*,.heic,.heif" data-wzshotf="shot2" hidden></label></div></div></div>
+      ${aiCardHTML('shot2')}
       ${exDem().length&&mode()==='pc'?card('pA2','Bâtiments à démolir (A2)','Une vue d\'ensemble des bâtiments qui seront démolis, depuis le terrain ou la rue.'):''}
       <p class="hint">Pas de photo maintenant ? Continuez : une vue de principe est générée, vous ajouterez les photos plus tard.</p>`}
   if(k==='vous'){const D=S.dem;const i=(kk,l,t='text',ac='')=>`<label class="f">${l}<input type="${t}" data-b="dem.${kk}" value="${esc(D[kk]||'')}" ${ac}></label>`;

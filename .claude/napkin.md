@@ -92,3 +92,9 @@
 - Piège : `.i3d-stage svg{width:100%}` étire tout SVG du stage → spécificité `.i3d-stage .cal-top svg`.
 - Hors ligne / pas de maisons → toast + calage à la main. L'AR (`src:'ar'`) ne passe pas par calStart.
 - Retour réel (photo AR prise de l'intérieur, à travers une vitre) : pose fausse (GPS/boussole perturbés) + maison découpée en bandes par les sapins DERRIÈRE. Corrigé v31 : `fgAuto` écrête les pics de végétation étroits (< 25 % largeur) à la hauteur médiane de la haie ; HUD AR signale GPS > 25 m / `webkitCompassAccuracy` > 20 ; bouton résultat « 🎯 Mal placé ? Corriger » → i3d + `calStart`.
+
+## Rendu IA (Gemini) — v32
+- Pas d'API ni de clé (site public sans serveur) : l'appli prépare l'image 3D calée + consigne stricte (`aiPrompt`, copiée), l'utilisateur la passe dans l'appli Gemini (partage iOS / téléchargement + onglet gemini.google.com), puis réimporte (`aiImport`).
+- `aiCheck` : corrélation des contours (Sobel, 160 px) dans la boîte de la maison vs 3D (seuil `AI_TH` 0.55, et > photo brute + 0.05), écart couleur hors maison (`AI_BG` 20). Banc `t/ai.js` : bonne 0.84–0.95, décalée 3 % 0.56, décalée 10 % 0.42, agrandie 0.14, supprimée vsPhoto 0.96.
+- Stockage `S.photos.aiImg/aiKey/aiQ/aiUse` (+`2` pour la vue lointaine). `insShown(far)` = image du dossier (Gemini si choisie ET `aiKey` == `onsiteKey()+pose`, sinon 3D). Projet modifié → retour auto à la 3D + message « refaites ».
+- Légende PCMI6 mentionne « retouché par IA » : ne jamais présenter le rendu IA comme une photo brute.
