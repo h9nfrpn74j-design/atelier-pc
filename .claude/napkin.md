@@ -65,7 +65,16 @@
 - [2026-12-19] Un heredoc bash contenant du code de suppression DOM est bloqué par le contrôle de sécurité
   À faire à la place : écrire le script de patch avec l'outil Write puis `python3 fichier.py`.
 
+- [2026-12-19] Rue cadastrée (lotissement) : aucun bord du terrain ne donne sur du « vide »
+  À faire à la place : `autoVoie` reconnaît la parcelle voisine en ruban (compacité < 0,18) ; sinon l'assistant demande « De quel côté est la rue ? ».
+- [2026-12-19] `refreshContext(true)` recentre le bâtiment après le chargement des données
+  À faire à la place : tout replacement automatique de l'assistant se fait après (`wzVoieReady`), et `autoImplant` finit par `findFreeSpot` + `fitAnnexH`.
+- [2026-12-19] Assistant : textes pour quelqu'un qui n'y connaît rien
+  À faire à la place : passer les intitulés des contrôles par `plainTxt` ; réglages techniques repliés (« avancé ») ; jamais de consigne « glisser sur le plan » dans l'assistant (le plan n'y est pas).
+
 ## Directives de l'utilisateur
+- [2026-12-19] « Simplifie au max » : l'appli doit être facile pour quelqu'un qui n'y connaît rien
+  À faire à la place : tester chaque changement en parcours débutant sur téléphone (`t/ux2.js`, `t/kinds.js`) ; mots simples, un seul bouton principal par écran.
 - [2026-11-27] Terminer chaque réponse par le lien du dossier
   À faire à la place : dernière ligne « 🔗 Ton dossier : https://h9nfrpn74j-design.github.io/atelier-pc/ ».
 - [2026-11-27] Ne jamais mettre l'adresse e-mail personnelle de l'utilisateur dans l'appli ni l'envoyer nulle part
