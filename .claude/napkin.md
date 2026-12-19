@@ -111,3 +111,10 @@
 - Sombre : `--on-accent` pour le texte sur fond accent ; cibles tactiles ≥ 40 px dans l'assistant.
 - Rendu des cerfa avec pypdfium2 : `doc.init_forms()` + `may_draw_forms=True`, sinon les champs paraissent vides.
 - Service worker désactivé sur `localhost` : tester le hors-ligne sur 127.0.0.1.
+
+## Assistant ludique — v34
+- `wzFun(k,st,keys)` appelé à la fin de `wzRender` : frise d'étapes en icônes (`stepsHTML`, retour aux étapes faites), carte de Bâti (`coachHTML`/`coachMsg`, mascotte SVG originale, 🔊 lecture `speechSynthesis`, masquable `S.ui.coachOff`), équivalences de surface (`surfEq`), calendrier en fin (`calendHTML`), confettis une fois (`S.wz.party`).
+- Mots expliqués : `GL` (regex → titre, texte, illustration `GL_SVG`) ; `glossWrap` ne souligne que la 1re occurrence par écran, jamais dans boutons/liens/champs ; le clic est capturé (préventDefault) pour ne pas cocher la carte qui le contient. Feuille du bas `#glM`.
+- Test « Permis ou déclaration ? » : `WZ.quiz` (non sauvegardé), `quizHTML`/`qzResult` ; le bouton résultat choisit le type et passe à l'étape 1. Seuils : 5/20/40 m² (zone U), piscine 10/100 m².
+- Piège : `égout` matchait « tout-à-l'égout » → lookbehind `(?<!l')`.
+- `t/fun.js [dark]` teste quiz, bulles, calendrier ; `full.js` signale les mots soulignés comme « petit bouton » (normal, ce sont des mots dans le texte).

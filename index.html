@@ -952,6 +952,55 @@ aside .grid2>*,aside .grid3>*{min-width:0}
 @media print{.stage-tools,.pick-pop,.bak,#feuBox,#feuBox2,.dimlim{display:none!important}}
 .regl-auto,.ex-ask,.dimlim.bad,.bak{color:#18211F}
 :root[data-theme=dark]{--lis:#E0645A}@media (prefers-color-scheme:dark){:root:not([data-theme]){--lis:#E0645A}}
+/* assistant ludique */
+#wzSteps{gap:4px;align-items:center;padding:6px 14px 10px}
+#wzSteps button{flex:1;min-width:0;height:34px;border:0;border-radius:10px;background:var(--soft);display:grid;place-items:center;padding:0;cursor:default;position:relative;color:inherit;font:inherit}
+#wzSteps button span{font-size:17px;line-height:1;filter:grayscale(1);opacity:.45}
+#wzSteps button.done{background:var(--accent-soft);cursor:pointer}#wzSteps button.done span{filter:none;opacity:1}
+#wzSteps button.done::after{content:'✓';position:absolute;right:2px;bottom:1px;font:700 9px/1 var(--f-mono,monospace);color:var(--accent)}
+#wzSteps button.on{background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 40%,transparent)}#wzSteps button.on span{filter:none;opacity:1;animation:wzHop 1.6s ease-in-out infinite}
+@keyframes wzHop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-3px)}90%{transform:translateY(0)}}
+.coach{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:14px;background:var(--accent-soft);color:var(--ink);position:relative}
+.coach .bati{flex:none;color:var(--ink);animation:batiIn .5s ease-out}
+.coach.party .bati{animation:batiJump .7s ease-in-out 3}
+@keyframes batiIn{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes batiJump{0%,100%{transform:none}40%{transform:translateY(-8px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
+.coach-b{flex:1;min-width:0;position:relative;background:var(--panel);border-radius:12px;padding:8px 30px 8px 11px;font-size:14px;line-height:1.45}
+.coach-b::before{content:'';position:absolute;left:-7px;top:16px;border:7px solid transparent;border-left:0;border-right-color:var(--panel)}
+.coach-b p{margin:0}.coach-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.coach-say{border:1px solid var(--line);background:var(--soft);color:var(--ink);font-family:inherit;font-weight:600;font-size:12px;border-radius:99px;padding:0 12px;min-height:36px;margin-top:6px;cursor:pointer}.coach-p{display:inline-block;margin-top:5px;font:600 11px var(--f-mono,monospace);color:var(--accent)}
+.coach-x{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px}
+.coach.oops{background:color-mix(in srgb,#E9B949 22%,var(--panel))}
+button.gl{all:unset;cursor:help;border-bottom:2px dotted var(--accent);color:inherit;font:inherit}
+button.gl:hover,button.gl:focus-visible{background:var(--accent-soft);border-radius:3px;outline:none}
+.gl-m{position:fixed;inset:0;z-index:9000;background:rgba(10,16,14,.45);display:flex;align-items:flex-end;justify-content:center;animation:glFade .2s}
+.gl-m[hidden]{display:none}
+.gl-s{background:var(--panel);color:var(--ink);width:min(520px,100%);border-radius:18px 18px 0 0;padding:16px 18px max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:6px 12px;animation:glUp .25s ease-out;max-height:85vh;overflow:auto}
+.gl-s h3{margin:2px 0 4px;font-size:18px}.gl-s p{margin:0 0 8px;font-size:15px;line-height:1.5}
+.gl-s .btn{grid-column:1/-1;min-height:46px;margin-top:4px}
+.gl-ill{width:100%;max-width:300px;height:auto;display:block;color:var(--ink);margin:4px 0 6px}
+@media (min-width:700px){.gl-m{align-items:center}.gl-s{border-radius:18px}}
+@keyframes glUp{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes glFade{from{opacity:0}}
+.qz-start{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:2px dashed var(--accent);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.qz-start b{color:var(--accent)}
+.qz-h{margin:2px 0 12px}.qz-h h3{margin:2px 0 0;font-size:20px}
+.qz-n{font:600 11px var(--f-mono,monospace);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.qz-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.qz-o{display:grid;gap:3px;justify-items:start;text-align:left;padding:12px;min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+.qz-o:hover,.qz-o:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.qz-o .qz-e{font-size:24px;line-height:1}.qz-o b{font-size:14px}.qz-o small{color:var(--muted);font-size:12px}
+.qz-r{text-align:center;padding:16px 10px;border-radius:16px;background:var(--soft);border:1px solid var(--line);display:grid;gap:6px;justify-items:center}
+.qz-r h3{margin:0;font-size:22px}.qz-r p{margin:0;max-width:440px}.qz-big{font-size:48px;line-height:1;animation:batiIn .5s}
+.qz-r.qz-pc{border-color:#2D7DD2}.qz-r.qz-dp{border-color:var(--accent)}.qz-r.qz-none{border-color:#3F8F5F}
+.qz-d{font-size:14px}.qz .btns{margin-top:12px}
+.wz-eq{display:block;margin:-2px 0 8px;font-size:13px;color:var(--accent);font-weight:600}
+.cal-tl{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.cal-tl ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
+.cal-tl li{display:grid;grid-template-columns:36px 1fr;gap:10px;position:relative;padding-bottom:12px}
+.cal-tl li:not(:last-child)::before{content:'';position:absolute;left:17px;top:34px;bottom:0;border-left:2px dashed var(--line)}
+.cal-e{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font-size:17px}
+.cal-tl li b{display:block;font-size:14px}.cal-d{display:block;font-size:13px;color:var(--accent);font-weight:600}.cal-tl small{color:var(--muted);font-size:12px}
+.confetti{position:fixed;inset:0;z-index:9500;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#wzSteps button.on span,.coach .bati,.qz-big{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3181,6 +3230,162 @@ function nextStepsHTML(bad){const m=mode(),pc=m==='pc',T=S.terrain;const com=T.c
    <li><b>Attendez la réponse</b> : ${delai} en général à partir du dossier complet, un mois de plus près d'un monument historique. Sans réponse dans ce délai, l'autorisation est en principe accordée.</li>
    <li><b>Une fois accordé</b>, affichez le panneau sur le terrain avant de commencer les travaux.</li></ol></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('#mExpert'))expertToggle();else if(e.target.closest('#mLex'))lexOpen();else if(e.target.closest('#lexX')||e.target.id==='lexM')$('#lexM').hidden=true});
+/* ================= Assistant ludique : Bâti (guide), mots expliqués, test « quel papier ? », calendrier, fête ================= */
+const STEP_IC={welcome:'👋',terrain:'📍',maison:'🏠',garage:'🚗',piscine:'🏊',pergola:'🌿',portail:'🚪',division:'✂️',arbres:'🌳',ouvertures:'🪟',implant:'📐',abords:'🌷',photos:'📷',vous:'✍️',fin:'🎉'};
+function stepIc(k){const kd=wzKind();if(k==='garage'&&kd==='abri')return'🛖';if(k==='maison'&&kd==='extension')return'➕';if(k==='pergola'&&kd==='veranda')return'🪟';if(k==='pergola'&&kd==='carport')return'🚘';return STEP_IC[k]||'•'}
+/* Bâti : une petite maison avec un visage (personnage original) */
+function batiSVG(mood){const sad=mood==='oops',party=mood==='party';
+  return`<svg class="bati${party?' party':''}" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+  <ellipse cx="32" cy="60" rx="22" ry="3" fill="currentColor" opacity=".12"/>
+  <rect x="44" y="12" width="6" height="12" rx="1" fill="#9C5B3F"/>
+  <rect x="13" y="29" width="38" height="28" rx="4" fill="#F4E7D3" stroke="#3A2E26" stroke-width="2"/>
+  <path d="M8 31 L32 10 L56 31" fill="#C8553D" stroke="#3A2E26" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="18" y="35" width="10" height="9" rx="2" fill="#fff" stroke="#3A2E26" stroke-width="1.8"/><rect x="36" y="35" width="10" height="9" rx="2" fill="#fff" stroke="#3A2E26" stroke-width="1.8"/>
+  <circle class="pup" cx="${sad?22:24}" cy="${sad?41:40}" r="2.2" fill="#3A2E26"/><circle class="pup" cx="${sad?40:42}" cy="${sad?41:40}" r="2.2" fill="#3A2E26"/>
+  <path d="${sad?'M27 52 Q32 48 37 52':'M26 48 Q32 54 38 48'}" fill="none" stroke="#3A2E26" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="18" cy="48" r="2.4" fill="#F3A08C" opacity=".7"/><circle cx="46" cy="48" r="2.4" fill="#F3A08C" opacity=".7"/>
+  ${party?'<path d="M32 10 L32 1 L41 4 L32 7" fill="#E9B949" stroke="#3A2E26" stroke-width="1.2" stroke-linejoin="round"/>':''}</svg>`}
+function coachMsg(k){const kd=wzKind(),w=wzState();
+  if(k==='welcome'&&WZ.quiz)return'Répondez à <b>2 ou 3 questions</b> : je vous dis quel papier il vous faut et combien de temps la mairie met à répondre.';
+  const M={welcome:'Bonjour, moi c\'est <b>Bâti</b> 👋 Je vous guide jusqu\'au dossier complet, sans jargon. Choisissez votre projet. Un mot souligné en pointillés vous paraît obscur ? <b>Touchez-le</b>, je l\'explique.',
+    terrain:'On commence par <b>trouver votre terrain</b>. Ensuite je récupère tout seul le cadastre, les règles de la zone et les bâtiments déjà présents.',
+    maison:kd==='extension'?'Choisissez la <b>taille de l\'agrandissement</b> : le dessin suit en direct. Pas besoin d\'être précis, tout reste modifiable.':'Faites glisser le curseur : <b>la maison se dessine en direct</b>. Pas besoin d\'être précis, tout reste modifiable.',
+    garage:kd==='abri'?'Un abri de jardin, c\'est souvent le plus simple : <b>jusqu\'à 20 m², une déclaration suffit</b>.':'Choisissez la taille. Astuce : <b>jusqu\'à 20 m², une simple déclaration suffit</b> (un permis au-delà).',
+    piscine:'Réglez la taille du bassin. <b>De 10 à 100 m²</b> (non couverte), une déclaration préalable suffit.',
+    pergola:'Je la colle à un mur de la maison. Vous pourrez la déplacer à l\'étape suivante.',
+    portail:'Touchez le bord du terrain côté rue, puis choisissez le style du portail.',
+    division:'Je cherche tout seul <b>la meilleure découpe</b>. Vérifiez surtout que chaque lot garde un accès à la rue.',
+    arbres:'Indiquez les arbres à couper. Je vérifie s\'ils sont <b>protégés</b> : souvent, aucune démarche n\'est nécessaire.',
+    ouvertures:'Ajoutez portes et fenêtres façade par façade. Astuce : <b>de grandes fenêtres au sud</b> = plus de lumière et de chaleur l\'hiver.',
+    implant:'Je place le projet en respectant les distances imposées. <b>Vert = règles connues respectées</b>, mais c\'est la mairie qui a le dernier mot.',
+    abords:'Trois petites questions et <b>j\'écris pour vous</b> le texte officiel sur le jardin et les clôtures.',
+    photos:'Les photos montrent le terrain à la mairie. <b>Pas sur place ?</b> Continuez, je mets une image provisoire.',
+    vous:'Votre nom apparaît sur le formulaire. <b>Rien n\'est envoyé</b> : tout reste sur cet appareil.',
+    fin:''};
+  if(k==='fin'&&kd==='arbre'){try{if(protectVerdict().need===false)return'<b>Bonne nouvelle</b> 🌳 : en principe, <b>aucune démarche</b> pour couper cet arbre. Lisez quand même l\'encadré ci-dessous.'}catch(e){}}
+  if(k==='fin'){const n=allIssues().length;return n?`Presque ! Il reste <b>${n} point${n>1?'s':''} à régler</b> ci-dessous. On y est presque.`:'<b>Bravo, votre dossier est prêt !</b> 🎉 Suivez les étapes ci-dessous, je vous ai même préparé le calendrier.'}
+  return M[k]||''}
+function coachHTML(k,st,n){if(S.ui&&S.ui.coachOff)return'';const m=coachMsg(k);if(!m)return'';const mood=k==='fin'?(allIssues().length?'oops':'party'):'';
+  const left=Math.max(0,n-1-st);
+  return`<div class="coach${mood?' '+mood:''}">${batiSVG(mood)}<div class="coach-b"><p>${m}</p><div class="coach-f">${'speechSynthesis' in window?'<button type="button" class="coach-say" data-coachsay>🔊 Écouter</button>':''}${st&&left?`<span class="coach-p">Encore ${left} étape${left>1?'s':''}</span>`:''}</div></div><button type="button" class="coach-x" data-coachoff aria-label="Masquer Bâti">×</button></div>`}
+/* frise d'étapes en icônes : on peut revenir à une étape faite */
+function stepsHTML(keys,st){return keys.map((n,i)=>`<button type="button" class="${i<st?'done':i===st?'on':''}" data-wzgo="${i}" ${i>st?'disabled':''} aria-label="${i+1}. ${esc(WDEF[n]||n)}${i<st?' (faite)':i===st?' (en cours)':''}" title="${esc(WDEF[n]||n)}"><span>${stepIc(n)}</span></button>`).join('')}
+
+/* ---------- mots expliqués : un toucher sur un mot souligné ---------- */
+const GL_SVG={
+  recul:`<svg viewBox="0 0 220 130" class="gl-ill" aria-hidden="true"><rect x="10" y="8" width="200" height="94" fill="none" stroke="currentColor" stroke-dasharray="5 4" opacity=".6"/><rect x="0" y="104" width="220" height="24" fill="currentColor" opacity=".12"/><text x="110" y="121" text-anchor="middle" font-size="11" fill="currentColor">RUE</text>
+   <rect x="80" y="22" width="80" height="46" fill="var(--accent)" opacity=".35" stroke="currentColor"/><text x="120" y="49" text-anchor="middle" font-size="11" fill="currentColor">maison</text>
+   <path d="M120 70 V100" stroke="#C8553D" stroke-width="2" marker-start="url(#ga)" marker-end="url(#ga)"/><text x="126" y="90" font-size="10" fill="#C8553D">recul à la rue</text>
+   <path d="M78 58 H12" stroke="#2D7DD2" stroke-width="2" marker-start="url(#ga2)" marker-end="url(#ga2)"/><text x="18" y="76" font-size="10" fill="#2D7DD2">recul au voisin</text>
+   <defs><marker id="ga" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#C8553D"/></marker><marker id="ga2" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#2D7DD2"/></marker></defs></svg>`,
+  toit:`<svg viewBox="0 0 220 130" class="gl-ill" aria-hidden="true"><path d="M10 120 H210" stroke="currentColor" opacity=".5"/><g transform="translate(40 0)"><rect x="60" y="66" width="100" height="54" fill="var(--accent)" opacity=".3" stroke="currentColor"/><path d="M50 70 L110 22 L170 70" fill="#C8553D" opacity=".75" stroke="currentColor" stroke-linejoin="round"/>
+   <circle cx="56" cy="66" r="4" fill="#2D7DD2"/><path d="M50 66 H26" stroke="#2D7DD2" stroke-dasharray="3 2"/></g><text x="2" y="62" font-size="11" fill="#2D7DD2">égout</text><text x="2" y="75" font-size="9" fill="currentColor" opacity=".7">(bas du toit)</text><g transform="translate(40 0)">
+   <circle cx="110" cy="22" r="4" fill="#C8553D"/><text x="118" y="18" font-size="11" fill="#C8553D">faîtage</text><text x="118" y="30" font-size="9" fill="currentColor" opacity=".7">(sommet)</text></g></svg>`,
+  surf:`<svg viewBox="0 0 220 120" class="gl-ill" aria-hidden="true"><rect x="12" y="20" width="88" height="70" fill="#C8553D" opacity=".35" stroke="currentColor" stroke-width="3"/><text x="56" y="108" text-anchor="middle" font-size="10" fill="currentColor">emprise au sol</text><text x="56" y="14" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">tout ce qui touche le sol</text>
+   <rect x="120" y="20" width="88" height="70" fill="none" stroke="currentColor" stroke-width="7"/><rect x="124" y="24" width="80" height="62" fill="var(--accent)" opacity=".45"/><text x="164" y="108" text-anchor="middle" font-size="10" fill="currentColor">surface de plancher</text><text x="164" y="14" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">l'intérieur, murs exclus</text></svg>`};
+const lexT=t=>{const r=LEX.find(x=>x[0].startsWith(t));return r?r[1]:''};
+const GL=[
+  [/permis de construire/i,'Permis de construire',()=>lexT('Permis de construire')],
+  [/déclaration préalable/i,'Déclaration préalable',()=>lexT('Déclaration préalable')],
+  [/\bcerfa\b/i,'Cerfa',()=>lexT('Cerfa')],
+  [/\bPLUi?\b|plan local d'urbanisme/,'PLU',()=>lexT('PLU')],
+  [/surface de plancher/i,'Surface de plancher',()=>lexT('Surface de plancher'),'surf'],
+  [/emprise au sol|surface bâtie au sol/i,'Emprise au sol',()=>lexT('Emprise au sol'),'surf'],
+  [/limites? (?:séparatives?|avec les voisins)|distance aux voisins|distance à la rue|\brecul\b/i,'Recul',()=>lexT('Recul')+' Le PLU fixe ces distances minimales.','recul'],
+  [/(?<!l')égout\b|faîtage|bas du toit|sommet du toit/i,'Égout et faîtage',()=>lexT('Égout'),'toit'],
+  [/plan de masse/i,'Plan de masse',()=>lexT('Plan de masse')],
+  [/insertion/i,'Insertion',()=>lexT('Insertion paysagère')+' Un montage réaliste suffit : pas besoin d\'un logiciel d\'architecte.'],
+  [/\bRE2020\b/,'RE2020',()=>lexT('RE2020')],
+  [/\bABF\b|Bâtiments de France|monument historique/,'Bâtiments de France',()=>lexT('ABF')],
+  [/\bparcelles?\b/i,'Parcelle','Un morceau de terrain numéroté au cadastre, par exemple « AE 72 ». Un terrain peut en compter plusieurs.'],
+  [/\bcadastre\b/i,'Cadastre','Le plan officiel de tous les terrains de France, avec leurs limites et leurs numéros. L\'application le récupère pour vous.'],
+  [/plain-pied/i,'Plain-pied','Tout est au rez-de-chaussée, sans étage.'],
+  [/\babords\b/i,'Abords','Ce qui entoure la construction : jardin, allée, clôtures, stationnement.'],
+  [/tout-à-l'égout|fosse septique/i,'Eaux usées','« Tout-à-l\'égout » : la maison est branchée au réseau de la rue. « Fosse septique » : les eaux sont traitées sur le terrain (assainissement individuel, contrôlé par la commune).'],
+  [/\bzone (?:U[A-Z]*|urbaine)\b/,'Zone U','Une zone « U » du PLU est un secteur déjà construit (bourg, lotissement). Les petites extensions y sont plus faciles : déclaration jusqu\'à 40 m².'],
+  [/\b(?:PCMI|DPC?)\d+(?:-\d)?\b/,'Pièces du dossier',()=>lexT('PCMI1')]];
+function glossWrap(root){if(!root||(S.ui&&S.ui.glossOff))return;const used=new Set();const SKIP='button,a,select,option,textarea,input,script,style,svg,.gl,h2,.coach,.wz-pieces,code';
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim().length<3||n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  for(let node of nodes){for(let gi=0;gi<GL.length;gi++){if(used.has(gi))continue;const m=GL[gi][0].exec(node.nodeValue);if(!m)continue;used.add(gi);
+      const after=node.splitText(m.index);const rest=after.splitText(m[0].length);const b=document.createElement('button');b.type='button';b.className='gl';b.dataset.gl=gi;b.textContent=after.nodeValue;b.setAttribute('aria-label',after.nodeValue+' : explication');after.replaceWith(b);node=rest}}}
+function glossOpen(gi){const g=GL[gi];if(!g)return;let M=$('#glM');if(!M){M=document.createElement('div');M.id='glM';M.className='gl-m';M.setAttribute('role','dialog');M.setAttribute('aria-modal','true');M.setAttribute('aria-labelledby','glT');document.body.appendChild(M)}
+  const txt=typeof g[2]==='function'?g[2]():g[2];
+  M.innerHTML=`<div class="gl-s">${batiSVG()}<div><h3 id="glT">${esc(g[1])}</h3><p>${esc(txt)}</p>${g[3]?GL_SVG[g[3]]:''}</div><button type="button" class="btn primary" data-glx>J'ai compris 👍</button></div>`;M.hidden=false;M.querySelector('[data-glx]').focus()}
+function glossClose(){const M=$('#glM');if(M)M.hidden=true}
+
+/* ---------- test « Permis ou déclaration ? » ---------- */
+const QZ_WHAT=[['maison','🏠','Construire une maison'],['extension','➕','Agrandir ma maison'],['veranda','🪟','Une véranda'],['annexe','🛖','Un garage, un abri, un atelier (séparé)'],['pergola','🌿','Une pergola ou un carport'],['piscine','🏊','Une piscine'],['portail','🚪','Un portail ou une clôture'],['division','✂️','Vendre un morceau de terrain'],['arbre','🌳','Couper un arbre']];
+const QZ_SIZE=[['xs','Tout petit','moins de 5 m²','une cabane, un placard'],['s','Petit','5 à 20 m²','une chambre'],['m','Moyen','20 à 40 m²','un grand salon'],['l','Grand','plus de 40 m²','un petit appartement']];
+const QZ_POOL=[['xs','Mini','moins de 10 m²','un spa, un bain nordique'],['s','Classique','10 à 100 m²','la plupart des piscines'],['l','Très grande','plus de 100 m²','une piscine olympique… ou presque']];
+function qzResult(a){const w=a.what,s=a.size,u=a.zone;const NONE={f:'none',t:'Aucune démarche, en principe',e:'😎'},DP={f:'dp',t:'Une déclaration préalable',e:'📄'},PC={f:'pc',t:'Un permis de construire',e:'📘'};
+  let r,why;
+  if(w==='maison'){r=PC;why='Toute maison neuve demande un permis de construire. Au-delà de 150 m² de surface de plancher, un architecte est obligatoire.'}
+  else if(w==='extension'||w==='veranda'){if(s==='xs'){r=NONE;why='Moins de 5 m² : pas de démarche, sauf près d\'un monument ou en secteur protégé.'}else if(s==='s'){r=DP;why='Jusqu\'à 20 m², une déclaration préalable suffit.'}else if(s==='m'){if(u==='non'){r=PC;why='Hors zone urbaine, au-delà de 20 m² il faut un permis.'}else if(u==='oui'){r=DP;why='En zone urbaine d\'un PLU, une déclaration suffit jusqu\'à 40 m² (sauf si la maison dépasse alors 150 m² au total : permis + architecte).'}else{r={...DP,t:'Déclaration ou permis',d2:1};why='Entre 20 et 40 m², ça dépend de la zone : en ville, une déclaration ; sinon, un permis. L\'application le vérifie toute seule avec le PLU.'}}else{r=PC;why='Plus de 40 m² : permis de construire.'}}
+  else if(w==='annexe'||w==='pergola'){if(s==='xs'){r=NONE;why='Moins de 5 m² : pas de démarche, sauf en secteur protégé.'}else if(s==='s'){r=DP;why='De 5 à 20 m² : une déclaration préalable suffit.'}else{r=PC;why='Plus de 20 m² pour une construction séparée : permis de construire. Astuce : accolée à la maison en ville, une déclaration suffit jusqu\'à 40 m².'}}
+  else if(w==='piscine'){if(s==='xs'){r=NONE;why='Moins de 10 m² : pas de démarche (hors secteur protégé).'}else if(s==='s'){r=DP;why='De 10 à 100 m², non couverte (ou abri de moins de 1,80 m) : déclaration préalable.'}else{r=PC;why='Plus de 100 m², ou un abri haut : permis de construire.'}}
+  else if(w==='portail'){r={...DP,t:'Souvent une déclaration préalable'};why='Beaucoup de communes demandent une déclaration pour les clôtures et portails. L\'application vérifie la règle de votre commune.'}
+  else if(w==='division'){r=DP;why='Détacher un terrain à bâtir demande une déclaration préalable (cerfa 13702), si aucune voie commune n\'est créée.'}
+  else{r={...NONE,t:'Ça dépend de l\'arbre',e:'🔎'};why='Souvent aucune démarche. Mais un arbre protégé (espace boisé classé, monument, élément de paysage) demande une déclaration. L\'application vérifie pour vous.'}
+  const delai=r.d2?'1 mois (déclaration) ou 2 mois (permis)':r.f==='pc'?'2 mois':r.f==='dp'?'1 mois':'';
+  const kind={maison:'maison',extension:'extension',veranda:'veranda',annexe:s==='m'||s==='l'?'garage':'abri',pergola:'pergola',piscine:'piscine',portail:'portail',division:'division',arbre:'arbre'}[w];
+  return{...r,why,delai,kind}}
+function quizHTML(){const Q=WZ.quiz,a=Q.a;const card=(k,v,e,t,sm)=>`<button type="button" class="qz-o" data-qz="${k}" data-v="${v}"><span class="qz-e">${e}</span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</button>`;
+  const head=(n,t)=>`<div class="qz-h"><span class="qz-n">Question ${n}</span><h3>${t}</h3></div>`;
+  let h='';
+  if(!a.what)h=head(1,'Que voulez-vous faire ?')+`<div class="qz-g">${QZ_WHAT.map(([v,e,t])=>card('what',v,e,t)).join('')}</div>`;
+  else if(['extension','veranda','annexe','pergola','piscine'].includes(a.what)&&!a.size){const L=a.what==='piscine'?QZ_POOL:QZ_SIZE;h=head(2,'Quelle taille, à peu près ?')+`<div class="qz-g">${L.map(([v,t,m2,eq])=>card('size',v,'📏',`${t} · ${m2}`,'≈ '+eq)).join('')}</div>`}
+  else if((a.what==='extension'||a.what==='veranda')&&a.size==='m'&&!a.zone)h=head(3,'Le terrain est-il en ville ou en lotissement ?')+`<div class="qz-g">${card('zone','oui','🏘️','Oui, en ville ou en lotissement')}${card('zone','non','🌾','Non, plutôt à la campagne')}${card('zone','nsp','🤷','Je ne sais pas','l\'application vérifiera')}</div>`;
+  else{const r=qzResult(a);const lab={maison:'une maison',extension:'une extension',veranda:'une véranda',garage:'un garage',abri:'un abri de jardin',pergola:'une pergola',piscine:'une piscine',portail:'un portail',division:'une division',arbre:'un abattage d\'arbre'}[r.kind];
+    h=`<div class="qz-r qz-${r.f}"><span class="qz-big">${r.e}</span><span class="qz-n">Il vous faut</span><h3>${r.t}</h3><p>${esc(r.why)}</p>${r.delai?`<p class="qz-d">⏱️ Réponse de la mairie : <b>${r.delai}</b> en général</p>`:''}
+    <button type="button" class="btn primary wz-big" data-qzgo="${r.kind}">👉 Préparer le dossier pour ${lab}</button><p class="hint">Résultat indicatif : l'application vérifie ensuite les règles exactes de votre terrain.</p></div>`}
+  return`<div class="qz">${h}<div class="btns"><button type="button" class="btn sm" data-qzback>${Object.keys(a).length?'← Question précédente':'← Retour à la liste'}</button></div></div>`}
+
+/* ---------- comparaisons concrètes ---------- */
+function surfEq(m2,kind){m2=+m2||0;if(kind==='abri'||kind==='garage'){const c=Math.floor(m2/13);return m2<6?'≈ une cabane à outils':m2<=12?'≈ une chambre d\'enfant':c<=1?'≈ la place d\'une voiture':`≈ la place de ${c} voitures`}
+  if(kind==='extension')return m2<=12?'≈ une chambre':m2<=25?'≈ une grande chambre ou un bureau':m2<=40?'≈ un grand séjour':'≈ un petit appartement';
+  const w=wzState();const p=clamp(Math.round((m2-(w.garage&&kind==='maison'?21:0))/22),1,7);return`≈ un T${p}${p>1?` : séjour + ${p-1} chambre${p>2?'s':''}`:' (studio)'}`}
+function eqUpd(){const sl=$('#wzSurf'),e=$('#wzEq');if(sl&&e){const k=wzKind();e.textContent=surfEq(sl.value,k)}}
+
+/* ---------- calendrier ---------- */
+function calendHTML(){const m=mode(),pc=m==='pc';if(m==='dp-arbres'&&typeof protectVerdict==='function'){try{if(protectVerdict().need===false)return''}catch(e){}}
+  const d0=new Date();const add=(d,mo,dd)=>{const x=new Date(d);x.setMonth(x.getMonth()+mo);x.setDate(x.getDate()+(dd||0));return x};
+  const f=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const dep=add(d0,0,7),rep=add(dep,pc?2:1),rec=add(rep,2,7);
+  const R=[['📬','Dépôt à la mairie','vers le '+f(dep),'vous recevez un récépissé avec la date limite de réponse'],['⏳','Réponse de la mairie','au plus tard vers le '+f(rep),(pc?'2 mois':'1 mois')+', un mois de plus près d\'un monument historique'],['🪧','Panneau sur le terrain','dès l\'accord','visible depuis la rue pendant tout le chantier'],['🛠️','Travaux en toute sérénité','vers le '+f(rec),'après les 2 mois où les voisins peuvent contester']];
+  return`<div class="cal-tl"><b>📅 Votre calendrier (estimation)</b><ol>${R.map(([e,t,d,s])=>`<li><span class="cal-e">${e}</span><div><b>${t}</b><span class="cal-d">${d}</span><small>${s}</small></div></li>`).join('')}</ol></div>`}
+
+/* ---------- fête de fin ---------- */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  const C=['#C8553D','#E9B949','#2D7DD2','#3F8F5F','#7FC4BA','#F3A08C'];const P=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,r:Math.random()*6+3,c:C[Math.random()*C.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  const t0=performance.now();(function f(t){const k=(t-t0)/2200;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+    if(k<1)requestAnimationFrame(f);else c.remove()})(t0)}
+
+/* ---------- branchement dans l'assistant ---------- */
+function wzFun(k,st,keys){try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel();
+  $('#wzSteps').innerHTML=stepsHTML(keys,st);
+  const b=$('#wzBody');if(!b)return;
+  if(k==='welcome'&&WZ.quiz){$('#wzNext').hidden=true;b.innerHTML=quizHTML()}
+  const co=coachHTML(k,st,keys.length);if(co)b.insertAdjacentHTML('afterbegin',co);
+  if(k==='welcome'&&!WZ.quiz){const hero=b.querySelector('.wz-hero');if(hero)hero.insertAdjacentHTML('beforeend','<button type="button" class="qz-start" data-qzstart>🤔 Permis ou déclaration ? <b>Le test en 30 secondes</b></button>')}
+  if(k==='welcome'&&S.ui&&S.ui.coachOff)b.insertAdjacentHTML('beforeend','<p class="hint"><button type="button" class="btn sm" data-coachon>Remettre le guide Bâti</button></p>');
+  const sl=$('#wzSurf');if(sl&&!$('#wzEq')){sl.insertAdjacentHTML('afterend','<span class="wz-eq" id="wzEq"></span>');eqUpd();sl.addEventListener('input',eqUpd)}
+  if(k==='fin'){const nx=b.querySelector('.wz-next');if(nx&&!b.querySelector('.cal-tl'))nx.insertAdjacentHTML('afterend',calendHTML());
+    if(!allIssues().length&&S.wz&&!S.wz.party){S.wz.party=1;save();setTimeout(confetti,250)}}
+  glossWrap(b)}catch(e){console.error(e)}}
+document.addEventListener('click',e=>{const t=e.target;let el;
+  if((el=t.closest('.gl'))){e.preventDefault();e.stopPropagation();glossOpen(+el.dataset.gl);return}
+  if(t.closest('[data-glx]')||t.id==='glM'){glossClose();return}
+  if((el=t.closest('[data-coachsay]'))){try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();return}const u=new SpeechSynthesisUtterance(el.closest('.coach-b').querySelector('p').textContent.replace(/[\u{1F300}-\u{1FAFF}]/gu,''));u.lang='fr-FR';u.rate=.95;ss.speak(u)}catch(er){}return}
+  if(t.closest('[data-coachoff]')){S.ui.coachOff=true;save();wzRender();return}
+  if(t.closest('[data-coachon]')){S.ui.coachOff=false;save();wzRender();return}
+  if((el=t.closest('[data-wzgo]'))&&!el.disabled){const i=+el.dataset.wzgo;if(i<WZ.step)wzGo(i);return}
+  if(t.closest('[data-qzstart]')){WZ.quiz={a:{}};wzRender();$('#wzBody').scrollTop=0;return}
+  if((el=t.closest('[data-qz]'))){WZ.quiz.a[el.dataset.qz]=el.dataset.v;wzRender();$('#wzBody').scrollTop=0;return}
+  if(t.closest('[data-qzback]')){const a=WZ.quiz.a,ks=['zone','size','what'];const k=ks.find(x=>a[x]!=null);if(k)delete a[k];else WZ.quiz=null;wzRender();return}
+  if((el=t.closest('[data-qzgo]'))){const w=wzState();w.kind=el.dataset.qzgo;WZ.quiz=null;if(mode()!==wzWantMode())setMode(wzWantMode());if(!S.demo)wzDefaults();save();wzGo(1);return}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const M=$('#glM');if(M&&!M.hidden){glossClose();e.stopPropagation()}}},true);
+
 
 /* ================= Insertion 3D : la maquette posée sur la photo ================= */
 const I3={k:'shot',ptr:new Map(),g:null,raf:0,op:1,guides:false,busy:false};
@@ -7195,7 +7400,7 @@ function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const 
       ${mode()==='dp-arbres'&&!arbFree?verdictCard():''}`}
   $('#wzBody').innerHTML=h;
   $('#wzPrev').hidden=st===0;$('#wzNext').hidden=false;$('#wzNext').textContent=st===0?'Commencer':st===keys.length-1?'Terminé ✓':'Continuer';$('#wzNext').disabled=!wzCanNext();
-  wzBind()}
+  wzBind();wzFun(k,st,keys)}
 function wzSeuil(em,kind){if(kind!=='abri'||em>5)return formCard();const ex=kind==='extension';
   const t=em<=5&&kind==='abri'?'<b>Jusqu\'à 5 m² : aucune formalité</b>Sauf en secteur protégé (abords de monument historique, site classé) où une déclaration préalable est exigée. Vérifiez auprès de la mairie.':
     em<=20?'<b>Jusqu\'à 20 m² : une déclaration préalable suffit</b>Les pièces produites ici (plans, façades, insertion, photos) sont les mêmes ; le formulaire est le cerfa 16702.':
