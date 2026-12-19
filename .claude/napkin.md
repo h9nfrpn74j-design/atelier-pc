@@ -43,6 +43,15 @@
 - [2026-12-19] Le choix PC / DP ne doit pas dépendre du seul mode Guidé
   À faire à la place : appeler `autoForm()` (ou `autoFormSoon()`) partout où la surface change : modèles, dimensions, nature.
 
+- [2026-12-19] Visée en réalité augmentée (`arOpen`) : la vue en direct et l'insertion doivent coïncider
+  À faire à la place : même modèle de caméra que `shotView` (focale sur le grand côté, vidéo en `cover`, roulis = rotation de l'image autour du centre) ; vérifier en superposant capture en direct et insertion (banc Playwright, fausse caméra .y4m, `window.oriHandle=()=>{}` puis `ORI` réglé à la main).
+- [2026-12-19] Chromium récent expose `DeviceOrientationEvent.requestPermission` et peut refuser
+  À faire à la place : poser les écouteurs d'orientation avant de demander l'autorisation (sinon plus aucun capteur).
+- [2026-12-19] Soleil bas (hiver) ou photo au ciel brûlé : façades blanches dans l'insertion
+  À faire à la place : normaliser le soleil sur la façade qui lui fait face, exposition automatique sur les hautes lumières, cible plafonnée et épaule douce dans `r3Match`.
+- [2026-12-19] En thème sombre, `--ink` est clair : jamais `color:#fff` sur `background:var(--ink)`
+  À faire à la place : `color:var(--panel)` ; fonds « ok » en `color-mix(... var(--panel))`.
+
 ## Directives de l'utilisateur
 - [2026-11-27] Terminer chaque réponse par le lien du dossier
   À faire à la place : dernière ligne « 🔗 Ton dossier : https://h9nfrpn74j-design.github.io/atelier-pc/ ».
