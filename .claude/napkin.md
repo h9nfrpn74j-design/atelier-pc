@@ -118,3 +118,11 @@
 - Test « Permis ou déclaration ? » : `WZ.quiz` (non sauvegardé), `quizHTML`/`qzResult` ; le bouton résultat choisit le type et passe à l'étape 1. Seuils : 5/20/40 m² (zone U), piscine 10/100 m².
 - Piège : `égout` matchait « tout-à-l'égout » → lookbehind `(?<!l')`.
 - `t/fun.js [dark]` teste quiz, bulles, calendrier ; `full.js` signale les mots soulignés comme « petit bouton » (normal, ce sont des mots dans le texte).
+
+## v35 — PLUi GP 25/06/2026 + lecture automatique de tout PLU
+- GP_Z[1] (secteur 1) transcrit depuis le règlement du 25/06/2026 (GP_VER, GP_PAGE, gpSrc). UB : h10, emp70, r1 « à 5 m » = distance imposée (r1eq), r2 3 m ou en limite, pt20. Secteur 3 UB : pas en limite.
+- r1eq : recul imposé (warn si trop loin) ; r1z : alignement accepté. Contrôle de version : datvalid ≠ GP_VER → avertissement.
+- Lecteur auto (pluRead…, prototype dans scratchpad plu/pluread.js) : texte complet via pdf.js existant (lib/pdf.min.js), mis en cache (Cache API 'atelier-plu-txt-v1'), chapitre de la zone, 5 thèmes avec phrase + page. Résultat dans S.terrain.zone.auto ; pluAutoR() → feuZoneR() quand la zone n'est pas dans GP_Z.
+- Garde-fous : verdict jamais vert (item 'o'), 'r' des règles lues rétrogradés en 'o', règles non trouvées remises à vide. PDF scanné ou police sans Unicode (ex. Brive) → « illisible ».
+- GPU : nomfic pointe parfois sur le règlement graphique → reglementUrl choisit « Règlement écrit » dans z.files. Lecture en arrière-plan si PDF ≤ 15 Mo (pluAutoKick).
+- National vérifié déc. 2026 : 13406*17, 16702*03 ; loi 2025-1129 (recours gracieux 1 mois, non prorogatif) ; régime unique de la haie (loi 24/03/2025, décret août 2026).

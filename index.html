@@ -393,6 +393,7 @@ a.btn{text-decoration:none;color:inherit}
 .pp-body{overflow:auto;padding:16px 22px 40px;display:grid;gap:18px;align-content:start}
 .pp-theme h3{margin:0 0 6px;font:600 14.5px var(--f-ui);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .pp-theme h3 small{font:500 12px var(--f-ui);color:var(--muted)}
+.pp-sum{border:1px solid var(--accent);border-radius:10px;padding:10px 14px}.pp-sum ul{margin:0;padding-left:18px}.pp-sum li{margin:6px 0}
 .pp-ex{font-size:13px;line-height:1.5;background:var(--soft);border-left:3px solid var(--line);padding:8px 12px;margin:6px 0;white-space:pre-line;max-width:68ch}
 .pp-ex .pg{display:block;font:500 11px var(--f-mono);color:var(--muted);margin-bottom:2px}
 .pp-ex mark{background:#FFE9A8;padding:0 2px;border-radius:2px}
@@ -2128,15 +2129,24 @@ async function fetchNeighbors(){const {rings}=boundary();const bb=bbox(rings.fla
   const sel=new Set(S.terrain.parcels.map(p=>p.idu));S.terrain.neighbors=j.features.map(featToParcel).filter(p=>!sel.has(p.idu))}
 /* ---- Documents du PLU (Géoportail de l'urbanisme) ---- */
 const gpuFile=(z,name)=>z&&z.partition&&z.docId&&name?`https://data.geopf.fr/annexes/gpu/documents/${z.partition}/${z.docId}/${encodeURIComponent(name)}`:null;
-const reglementUrl=z=>gpuFile(z,z&&z.nomfic);
+const reglementUrl=z=>{if(!z)return null;let n=z.nomfic;
+  if((!n||/graphi|zonage|plan_|_plan|carto/i.test(n))&&z.files&&z.files.length){const ok=f=>!/graphi|zonage|plan|carto|annexe|lexique|OAP|orientation/i.test((f.name||'')+' '+(f.title||''));
+    const f=z.files.find(x=>/r[èe]glement\s*[ée]crit/i.test(x.title||'')&&ok(x))||z.files.find(x=>/r[èe]glement/i.test(x.name||'')&&ok(x));if(f)n=f.name}
+  return gpuFile(z,n)};
 const gpuDocPage=z=>z&&z.docId?`https://www.geoportail-urbanisme.gouv.fr/document/by-id/${z.docId}`:(z&&z.urlfic)||null;
 async function fetchZoneFiles(){const z=S.terrain.zone;if(!z||!z.docId)return;
   try{const f=await getJSON(`https://www.geoportail-urbanisme.gouv.fr/api/document/${z.docId}/files`);if(S.terrain.zone!==z)return;
     z.files=(f||[]).filter(x=>/r[èe]glement|orientations|servitude|annexe/i.test(x.path||'')&&x.name).map(x=>({name:x.name,title:x.title||x.name,path:x.path||''}));
-    if(z.nomfic&&!z.files.some(x=>x.name===z.nomfic))z.files.unshift({name:z.nomfic,title:'Règlement écrit',path:'Règlements'});renderSide();save()}catch(e){}}
+    if(z.nomfic&&!z.files.some(x=>x.name===z.nomfic))z.files.unshift({name:z.nomfic,title:'Règlement écrit',path:'Règlements'});renderSide();save()}catch(e){}pluAutoKick()}
+/* lecture automatique en arrière-plan quand l'appli ne connaît pas les chiffres de la zone (règlement de 15 Mo au plus, hors mode économie de données) */
+const PLU_KICK=new WeakSet();
+async function pluAutoKick(){const z=S.terrain.zone;if(!z||S.demo||PLU_KICK.has(z)||z.auto&&z.auto.url===reglementUrl(z))return;let R0=null;try{R0=feuZoneR()}catch(e){}if(R0)return;const url=reglementUrl(z);if(!url)return;
+  if(/^[AN]/.test(String(z.typezone||'').trim().toUpperCase()))return;PLU_KICK.add(z);
+  try{const c=await caches.open(PLU_TXT);if(!(await c.match(url))){let n=0;try{const r=await fetch(url,{method:'HEAD'});n=+r.headers.get('content-length')||0}catch(e){}if(!n||n>15e6||(navigator.connection&&navigator.connection.saveData))return}}catch(e){}
+  try{await pluAuto(()=>{});if(S.terrain.zone===z){renderSide();try{schedule()}catch(e){}}}catch(e){}}
 async function fetchZone(){const {rings}=boundary();const c=toLL(...parcelCentroid(rings));const g=encodeURIComponent(JSON.stringify({type:'Point',coordinates:c}));
   let j=await getJSON(`https://apicarto.ign.fr/api/gpu/zone-urba?geom=${g}`);
-  if(j.features&&j.features.length){const pr=j.features[0].properties;S.terrain.zone={libelle:pr.libelle,libelong:pr.libelong,typezone:pr.typezone,urlfic:pr.urlfic,idurba:pr.idurba||'',doc:/PLUI/i.test(pr.idurba||'')?'PLUi':/POS/i.test(pr.idurba||'')?'POS':'PLU',nomfic:pr.nomfic,partition:pr.partition,docId:pr.gpu_doc_id,files:null};fetchZoneFiles();return}
+  if(j.features&&j.features.length){const pr=j.features[0].properties;S.terrain.zone={libelle:pr.libelle,libelong:pr.libelong,typezone:pr.typezone,urlfic:pr.urlfic,idurba:pr.idurba||'',datvalid:pr.datvalid||'',doc:/PLUI/i.test(pr.idurba||'')?'PLUi':/POS/i.test(pr.idurba||'')?'POS':'PLU',nomfic:pr.nomfic,partition:pr.partition,docId:pr.gpu_doc_id,files:null};fetchZoneFiles();return}
   try{j=await getJSON(`https://apicarto.ign.fr/api/gpu/secteur-cc?geom=${g}`);if(j.features&&j.features.length){const pr=j.features[0].properties;S.terrain.zone={libelle:pr.libelle,libelong:pr.libelong||'',typezone:pr.typesect,urlfic:pr.urlfic,doc:'Carte communale',partition:pr.partition,docId:pr.gpu_doc_id,files:null};fetchZoneFiles();return}}catch(e){}
   S.terrain.zone={libelle:'?',libelong:'Aucun document publié sur le Géoportail de l\'urbanisme (RNU possible). Vérifiez en mairie.',doc:'—'}}
 async function reverse(lon,lat){try{const j=await getJSON(`${GEO}/reverse?lon=${lon}&lat=${lat}&limit=1`);return j.features[0]?.properties||null}catch(e){return null}}
@@ -2204,7 +2214,7 @@ function checks(){if(mode()!=='pc'&&mode()!=='dp-constr')return dpChecks();
   const D=distances(),h=heights(),sf=surfaces(),A=parcelArea();
   add(D.inside?'ok':'bad',D.inside?'La construction est entièrement sur le terrain':'La construction dépasse les limites du terrain',D.inside?'':'Déplacez-la sur le plan de masse.');
   if(!boundary().E.some(e=>e.voie))add('warn','Voie non désignée','Indiquez de quel côté est la rue : bouton « Désigner la voie », puis touchez le bord du terrain qui donne sur la rue.');
-  else if(R.reculVoie!=null&&D.dv!=null)add(D.dv+0.005>=R.reculVoie?'ok':'bad',`Recul par rapport à la voie : ${fmt(D.dv)} m`,`Minimum exigé : ${fmt(R.reculVoie)} m.`);
+  else if(R.reculVoie!=null&&D.dv!=null){const eq=R.reculVoieEq&&D.dv>R.reculVoie+0.3;add(D.dv+0.005<R.reculVoie?'bad':eq?'warn':'ok',`Recul par rapport à la voie : ${fmt(D.dv)} m`,R.reculVoieEq?`Le règlement impose ${fmt(R.reculVoie)} m${eq?' tout juste':''}, ou l'alignement sur les maisons voisines.`:`Minimum exigé : ${fmt(R.reculVoie)} m.`)}
   if(D.dl!=null&&R.reculLim!=null){const L=D.pairs.filter(x=>!x.e.voie);const badL=L.filter(x=>limBad(x.d,R));const shown=badL.length?Math.min(...badL.map(x=>x.d)):D.dl;const enLim=shown<0.05;
     add(badL.length?'bad':'ok',`Recul minimal aux limites séparatives : ${fmt(shown)} m`,enLim?(R.limiteOk?'Implantation en limite autorisée.':'Implantation en limite non autorisée par vos règles.'):`Minimum exigé : ${fmt(R.reculLim)} m${R.limiteOk?' (ou en limite)':''}, de chaque limite.`)}
   if(S.projet.nature==='annexe'&&(R.annexeH||R.annexeEmp||R.carportH)){const sf=surfaces(),O=openPart();
@@ -3352,7 +3362,7 @@ function calendHTML(){const m=mode(),pc=m==='pc';if(m==='dp-arbres'&&typeof prot
   const d0=new Date();const add=(d,mo,dd)=>{const x=new Date(d);x.setMonth(x.getMonth()+mo);x.setDate(x.getDate()+(dd||0));return x};
   const f=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   const dep=add(d0,0,7),rep=add(dep,pc?2:1),rec=add(rep,2,7);
-  const R=[['📬','Dépôt à la mairie','vers le '+f(dep),'vous recevez un récépissé avec la date limite de réponse'],['⏳','Réponse de la mairie','au plus tard vers le '+f(rep),(pc?'2 mois':'1 mois')+', un mois de plus près d\'un monument historique'],['🪧','Panneau sur le terrain','dès l\'accord','visible depuis la rue pendant tout le chantier'],['🛠️','Travaux en toute sérénité','vers le '+f(rec),'après les 2 mois où les voisins peuvent contester']];
+  const R=[['📬','Dépôt à la mairie','vers le '+f(dep),'vous recevez un récépissé avec la date limite de réponse'],['⏳','Réponse de la mairie','au plus tard vers le '+f(rep),(pc?'2 mois':'1 mois')+', un mois de plus près d\'un monument historique'],['🪧','Panneau sur le terrain','dès l\'accord','visible depuis la rue pendant tout le chantier'],['🛠️','Travaux en toute sérénité','vers le '+f(rec),'après les 2 mois où les voisins peuvent saisir le tribunal (comptés depuis la pose du panneau). Depuis la loi du 26 novembre 2025, une réclamation d\'un voisin à la mairie doit arriver dans le mois et ne rallonge plus ce délai.']];
   return`<div class="cal-tl"><b>📅 Votre calendrier (estimation)</b><ol>${R.map(([e,t,d,s])=>`<li><span class="cal-e">${e}</span><div><b>${t}</b><span class="cal-d">${d}</span><small>${s}</small></div></li>`).join('')}</ol></div>`}
 
 /* ---------- fête de fin ---------- */
@@ -4168,7 +4178,15 @@ const nrmCom=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCas
 const GP_SECT={
   2:['Agonac','Annesse-et-Beaulieu','Antonne-et-Trigonant','Château-l\'Évêque','Cornille','Coursac','Escoire','La Chapelle-Gonaguet','La Douze','Mensignac','Razac-sur-l\'Isle','Saint-Pierre-de-Chignac','Sarliac-sur-l\'Isle','Savignac-les-Églises','Sorges et Ligueux en Périgord','Val de Louyre et Caudeau','Vergt'],
   3:['Bourrou','Chalagnac','Creyssensac-et-Pissot','Église-Neuve-de-Vergt','Fouleix','Grun-Bordas','Lacropte','Manzac-sur-Vern','Saint-Amand-de-Vergt','Saint-Crépin-d\'Auberoche','Saint-Geyrac','Saint-Maime-de-Péreyrol','Saint-Michel-de-Villadeix','Saint-Paul-de-Serre','Salon','Veyrines-de-Vergt']};
-const GP_SRC={2:'https://www.grandperigueux.fr/grandperigueux_plui_reglement_secteur_2_2026_01',3:'https://www.grandperigueux.fr/grandperigueux_plui_reglement_secteur_3_2026_01',1:'https://www.grandperigueux.fr/au-quotidien/urbanisme/le-plan-local-durbanisme-intercommunal-plui/pdf'};
+/* PLUi du Grand Périgueux : règlement écrit unique (3 secteurs), version vérifiée du 25/06/2026 (modification approuvée, publiée sur le Géoportail de l'urbanisme) */
+const GP_VER='20260625',GP_VER_TXT='25 juin 2026';
+const GP_PDF='https://data.geopf.fr/annexes/gpu/documents/DU_200040392/6fb75eaa21d712737ac7212de54d15cf/200040392_reglement_20260625.pdf';
+const GP_OFF={1:0,2:385,3:712};
+const GP_PAGE={1:{UA:17,UB:45,UC:71,UD:95,UE:117,UM:137,UT:161,UY:181,'1AUet':201,'1AUh':219,'1AUm':239,'1AUy':259,'1AUzac':279,'2AU':301,A:311,N:335},
+  2:{UA:17,UB:39,UC:61,UD:81,UE:101,UT:121,UY:141,'1AUh':161,'1AUm':181,'1AUx':201,'1AUy':221,'2AU':241,A:251,N:273},
+  3:{UA:17,UB:39,UC:61,UE:81,UT:101,UX:121,'1AUh':141,'1AUm':159,'1AUx':179,'2AU':199,A:209,N:233}};
+function gpSrc(sec,zk){const P=GP_PAGE[sec]||{};const base=Object.keys(P).filter(k=>String(zk||'').toUpperCase().startsWith(k.toUpperCase())).sort((a,b)=>b.length-a.length)[0];const pg=(GP_OFF[sec]||0)+(base?P[base]:1);return GP_PDF+'#page='+pg}
+const GP_SRC={1:gpSrc(1,''),2:gpSrc(2,''),3:gpSrc(3,'')};
 /* règles par zone. hab : habitation nouvelle (true / 'oap' / false) ; an : régime « habitations existantes en zone A/N » (extensions +30 % ou +60 m², 3 annexes ≤ 50 m² à 20 m) ;
    none : aucune construction nouvelle ; h : hauteur max (m, à l'égout, au milieu de la façade) ; emp : emprise max (% du terrain) ; r1 : recul voie (m, [RD, autres]) ; r2 : retrait limites ; pt : pleine terre (%). */
 const GP_Z={
@@ -4183,6 +4201,30 @@ Object.assign(GP_Z[2].A,{r3:6});Object.assign(GP_Z[2].Ah,{r3:6});Object.assign(G
 Object.assign(GP_Z[2].N,{r3:4,r3an20:true});Object.assign(GP_Z[2].Nh,{r3:4,r3an20:true});Object.assign(GP_Z[2].NL,{r1:[7,5],r2:4,pt:40,r3:4,r3an20:true});Object.assign(GP_Z[2].Nt,{r1:[7,5],r2:4,pt:40,r3:4,r3an20:true});Object.assign(GP_Z[2].Ny,{r1:[7,5],r2:'H/2',r2min:4,pt:30});
 GP_Z[3]=JSON.parse(JSON.stringify(GP_Z[2]));Object.assign(GP_Z[3],{UB:{...GP_Z[2].UB,emp:50},UX:{hab:false,t:'Activités'},Ax:{hab:false,an:true,emp:70,t:'Activités isolées (STECAL)'},Nx:{hab:false,an:true,h:10,emp:70,t:'Activités isolées (STECAL)'},Nj:{none:true,t:'Jardins familiaux'}});
 for(const z of['N','Nh','NL','Nt'])GP_Z[3][z]={...GP_Z[3][z],r2:4,r3:6,r3an20:true};for(const z of['A','Ah'])GP_Z[3][z]={...GP_Z[3][z],r3:6};
+/* secteur 1 (Bassillac-et-Auberoche, Boulazac-Isle-Manoire, Chancelade, Champcevinel, Coulounieix-Chamiers, Marsac-sur-l'Isle, Périgueux, Sanilhac, Trélissac),
+   relu dans le règlement du 25/06/2026. r1z : alignement (0 m) admis en plus du recul. */
+GP_Z[1]={
+  UA:{hab:true,h:16,emp:null,r1:0,r2:'H/2',r2min:3,r2lim:true,r3:4,r3an:true,pt:10,t:'Centre ancien'},UAa:{hab:true,h:16,emp:null,r1:0,r2:'H/2',r2min:3,r2lim:true,r3:4,r3an:true,pt:10,t:'Centre ancien'},
+  UAb:{hab:true,h:12,emp:null,r1:0,r2:'H/2',r2min:3,r2lim:true,r3:4,r3an:true,pt:10,t:'Centre ancien'},UAh:{hab:true,h:10,emp:null,r1:0,r2:3,r2lim:true,r3:4,r3an:true,pt:10,t:'Centre de bourg et hameau ancien'},
+  UAg:{hab:true,h:19,emp:null,r1:0,r3:4,r3an:true,pt:10,t:'Centre ancien'},UAp:{hab:true,h:10,emp:null,r1:0,r3:4,r3an:true,pt:10,t:'Centre ancien'},
+  UB:{hab:true,h:10,emp:70,r1:5,r1alt:true,r1eq:true,r2:3,r2lim:true,r3:4,r3an:true,pt:20,t:'Quartiers résidentiels'},UBa:{hab:true,h:10,emp:70,r1:0,r2:3,r2lim:true,r3:4,r3an:true,pt:20,t:'Quartiers résidentiels'},
+  UBaP:{hab:true,h:10,emp:70,r1:0,r2:'H/2',r2min:3,r2lim:true,r3:4,r3an:true,pt:10,t:'Quartiers résidentiels (Périgueux)'},UBb:{hab:true,h:7,emp:70,r1:0,r2:3,r2lim:true,r3:4,r3an:true,pt:20,t:'Quartiers résidentiels'},
+  UBc:{hab:true,h:15,emp:70,r1:5,r2:3,r3:4,r3an:true,pt:20,t:'Quartiers résidentiels'},
+  UC:{hab:true,h:7,emp:50,r1:5,r2:3,r2lim:true,r3:4,r3an:true,pt:20,t:'Habitat pavillonnaire'},UCb:{hab:true,h:7,emp:50,r1:5,r2:3,r2lim:true,r3:4,r3an:true,pt:20,t:'Habitat pavillonnaire'},
+  UCaP:{hab:true,h:7,emp:50,r1:0,r2:'H/2',r2min:4,r2lim:true,r3:4,r3an:true,pt:10,t:'Habitat pavillonnaire (Périgueux)'},
+  UD:{hab:true,h:7,emp:20,r1:5,r2:'H/2',r3:8,r3an:true,pt:70,t:'Habitat peu dense'},
+  UE:{hab:false,r2:'H/2',r2min:3,r3:4,pt:20,t:'Équipements publics'},
+  UM:{hab:true,h:13,emp:60,r1:5,r1z:true,r2:'H/2',r2min:4,r2lim:true,r3:4,r3an:true,pt:20,t:'Mixité (habitat, équipements, activités)'},'UM+':{hab:true,emp:60,r1:5,r1z:true,r2:'H/2',r2min:4,r2lim:true,r3:4,r3an:true,pt:20,t:'Mixité'},
+  UT:{hab:false,h:7,r2:'H/2',r2min:4,r2lim:true,pt:25,t:'Tourisme'},
+  UY:{hab:false,h:20,emp:70,r1:5,r1z:true,r2:'H/2',r2min:4,r2lim:true,pt:10,t:'Activités'},'UY+':{hab:false,emp:70,r1:5,r1z:true,r2:'H/2',r2min:4,r2lim:true,pt:10,t:'Activités'},
+  '1AUet':{hab:false,t:'À urbaniser (tourisme, équipements) — règles dans l\'OAP'},'1AUh':{hab:'oap',t:'À urbaniser (habitat) — règles dans l\'OAP'},'1AUm':{hab:'oap',t:'À urbaniser (mixte) — règles dans l\'OAP'},
+  '1AUy':{hab:false,h:20,emp:70,r1:5,r1z:true,r2:'H/2',r2min:4,r2lim:true,pt:10,t:'À urbaniser (activités)'},'1AUzac':{hab:'oap',h:20,r3:4,r3an:true,pt:10,t:'À urbaniser (ZAC) — règles de la ZAC et de l\'OAP'},
+  '2AU':{...GP_Z[2]['2AU']},
+  A:{...GP_Z[3].A},Ah:{...GP_Z[3].Ah},Ap:{...GP_Z[3].Ap},Ace:{...GP_Z[3].Ace},Ae:{...GP_Z[3].Ae},Ax:{hab:false,an:true,h:10,emp:70,r1:[7,5],r2:'H/2',r2min:4,pt:30,t:'Activités isolées (STECAL)'},Ay:{hab:false,an:true,h:10,emp:70,r1:[7,5],r2:'H/2',r2min:4,pt:30,t:'Activités isolées (STECAL)'},
+  N:{...GP_Z[3].N},Nh:{...GP_Z[3].Nh},Np:{...GP_Z[3].Np},NL:{...GP_Z[3].NL},Nt:{...GP_Z[3].Nt},Ne:{...GP_Z[3].Ne},Nca:{...GP_Z[3].Nca},Npv:{...GP_Z[3].Npv},
+  Nx:{hab:false,an:true,h:10,emp:70,r1:[7,5],r2:'H/2',r2min:4,pt:30,t:'Activités isolées (STECAL)'},Ny:{hab:false,an:true,h:10,emp:70,r1:[7,5],r2:'H/2',r2min:4,pt:30,t:'Activités isolées (STECAL)'}};
+/* secteur 3, zone UB : retrait de 3 m minimum, pas d'implantation en limite (règlement du 25/06/2026) */
+GP_Z[3].UB={...GP_Z[3].UB,r2lim:false};GP_Z[2].UB.r1eq=true;
 const GP_COM={annexeH:2.5,carportH:4,anExtPct:0.30,anExtM2:60,anNb:3,anDist:20,anDistPisc:25,anEmp:50};
 function gpSecteur(){const T=S.terrain;const z=T.zone||{};const com=nrmCom((T.parcels[0]||{}).commune||T.commune||'');
   for(const k of[2,3])if(GP_SECT[k].some(c=>nrmCom(c)===com))return k;if(/^200040392/.test(z.idurba||''))return 1;return 0}
@@ -4215,16 +4257,20 @@ function feasibility(){const T=S.terrain,P=S.projet;const it=[];const K={};const
     else add('o','Secteur non constructible de la carte communale','Extensions et annexes des constructions existantes : appréciées au cas par cas par la mairie.');
     if(!cons)K.ccNon=1;return feuOut(it,'Carte communale',K)}
   // ----- PLU non transcrit
-  const tab=sec&&GP_Z[sec===1?2:sec];const zk=tab&&zoneKey(Z.libelle,tab);
-  if(!sec||!zk){const t=String(Z.typezone||'').replace(/\s/g,'');const AN=/^[AN]/.test(t)||/^[AN]/i.test(Z.libelle||'');
+  const tab=sec&&GP_Z[sec];const zk0=tab&&zoneKey(Z.libelle,tab);const AR=zk0?null:pluAutoR();const zk=zk0||(AR&&AR.zk);
+  if(!zk){const A=Z.auto&&Z.auto.lib===String(Z.libelle||'').trim()?Z.auto:null;if(A&&(A.scan||A.illisible))add('o','Règlement illisible automatiquement',A.scan?'Le règlement de cette commune est une image numérisée : l\'appli ne peut pas en lire le texte. Ouvrez-le et reportez les chiffres de votre zone à l\'étape 1.':'Le texte de ce PDF est codé d\'une façon que l\'appli ne sait pas lire. Ouvrez-le et reportez les chiffres de votre zone à l\'étape 1.',reglementUrl(Z));else if(A&&A.pages)add('o','Chapitre de la zone lu : aucun chiffre sûr trouvé',`L'appli a trouvé le chapitre de la zone ${A.code||Z.libelle} (pages ${A.pages[0]} à ${A.pages[1]}) mais n'a pas su en tirer de chiffre fiable. Ouvrez-le à cette page et reportez hauteur, emprise et reculs à l'étape 1.`,reglementUrl(Z)+'#page='+A.pages[0]);else if(A&&!A.pages)add('o','Chapitre de la zone introuvable',`L'appli a lu le règlement mais n'y a pas trouvé de chapitre propre à la zone ${Z.libelle} (il est peut-être organisé par thème). Reportez les chiffres à l'étape 1.`,reglementUrl(Z));const t=String(Z.typezone||'').replace(/\s/g,'');const AN=/^[AN]/.test(t)||/^[AN]/i.test(Z.libelle||'');
     add('o',`Zone ${Z.libelle} du ${Z.doc||'PLU'} : règles pas encore transcrites`,`L'appli connaît la zone mais pas encore les chiffres de ce règlement. ${AN?(pj==='maison'?'En zone agricole ou naturelle, une maison neuve est presque toujours interdite (sauf petits secteurs « h » de hameau).':'En zone agricole ou naturelle, seules des extensions et annexes limitées des maisons existantes sont en général admises.'):'Zone urbaine ou à urbaniser : vérifiez hauteur, emprise et reculs dans le règlement.'}`);
     if(AN&&pj==='maison'){it[it.length-1].l='r';K.maisonAN=1}
     return feuOut(it,`${Z.doc||'PLU'} — zone ${Z.libelle}`,K)}
-  const R=tab[zk];K.R=R;K.zk=zk;const ref=`PLUi du Grand Périgueux, secteur ${sec}, zone ${zk}`;const src=GP_SRC[sec];const s1=sec===1;
-  if(s1)add('o','Secteur 1 du PLUi : chiffres de la zone à confirmer','Le règlement du secteur 1 n\'a pas pu être relu ; l\'appli applique les règles communes aux trois secteurs (annexes, zones A et N) et celles du secteur 2 pour le reste.',src);
+  const R=AR||tab[zk];K.R=R;K.zk=zk;const ref=AR?`${Z.doc||'PLU'}, zone ${AR.code||zk} — chiffres lus automatiquement dans le règlement`:`PLUi du Grand Périgueux (version du ${GP_VER_TXT}), secteur ${sec}, zone ${zk}`;const src=AR?reglementUrl(Z)+'#page='+AR.p0:gpSrc(sec,zk);
+  if(AR){K.auto=1;const miss=[['h','la hauteur'],['emp','l\'emprise au sol'],['r1','le recul sur la voie'],['r2','le retrait des limites']].filter(([k])=>k==='h'?!(R.h||R.hF):R[k]==null).map(x=>x[1]);
+    add('o','Chiffres lus automatiquement dans le règlement',`L'appli a lu le chapitre de la zone ${esc(AR.code||zk)} (pages ${AR.p0} à ${AR.p1}) et en a tiré ${AR.n} règle${AR.n>1?'s':''}. Une lecture automatique peut se tromper (secteur voisin, exception, annexe) : vérifiez chaque chiffre avec « Lire le règlement ».${miss.length?` Pas trouvé : ${miss.join(', ')} — à lire vous-même.`:''}`,src)}
+  if(!AR){const dv=String(Z.datvalid||((Z.nomfic||'').match(/_(\d{8})\.pdf$/)||[])[1]||'');if(dv&&dv!==GP_VER){const d=dv.slice(6,8)+'/'+dv.slice(4,6)+'/'+dv.slice(0,4);add('o',`Le PLUi a été modifié le ${d}`,`L'appli a été vérifiée sur la version du ${GP_VER_TXT}. Les chiffres ci-dessous peuvent avoir changé : relisez la zone ${zk} dans le règlement en vigueur.`,reglementUrl(Z)||src)}}
   // ----- interdictions de zone
   if(R.none&&pj!=='cloture'&&!/^dp-(facade|toiture|arbres)/.test(pj)){add('r',`Zone ${zk} (${R.t}) : constructions nouvelles interdites`,'Ce secteur est protégé : aucune construction nouvelle n\'y est admise, hormis quelques équipements publics ou installations légères.',src);K.none=1;return feuOut(it,ref,K)}
-  if(pj==='maison'){if(R.hab===false){if(R.an)K.maisonAN=1}if(R.hab===false)add('r',`Maison neuve interdite en zone ${zk}`,R.an?`Zone ${R.t.toLowerCase()} : seules les extensions et annexes des maisons existantes sont admises.`:`Zone réservée : ${R.t.toLowerCase()}.`,src);
+  if(pj==='maison'&&R.hab==='act')add('o',`Zone ${zk} : zone d'activités ou d'équipements`,'Les maisons y sont en général interdites ou limitées au logement de gardiennage : vérifiez la liste des interdictions en tête du chapitre.',src);
+  else if(pj==='maison'&&R.hab==='auto')add('g',`Zone urbaine ${zk} : maisons en principe admises`,'Vérifiez quand même la liste des constructions interdites en tête du chapitre.',src);
+  else if(pj==='maison'){if(R.hab===false){if(R.an)K.maisonAN=1}if(R.hab===false)add('r',`Maison neuve interdite en zone ${zk}`,R.an?`Zone ${R.t.toLowerCase()} : seules les extensions et annexes des maisons existantes sont admises.`:`Zone réservée : ${R.t.toLowerCase()}.`,src);
     else if(R.hab==='oap')add('o',`Zone ${zk} : construction possible dans le cadre de l'OAP`,'Les orientations d\'aménagement du secteur fixent l\'implantation, les hauteurs et la densité. À vérifier dans le document « OAP ».',src);else add('g',`Maison autorisée en zone ${zk}`,R.t,src)}
   // ----- régime des habitations existantes en zone A / N / 2AU
   const hab=feuHab();K.hab=hab;
@@ -4236,21 +4282,26 @@ function feasibility(){const T=S.terrain,P=S.projet;const it=[];const K={};const
       if(hab){let d=null;try{d=polyDist(bldPoly(),exRing(hab)).d}catch(e){}const lim=pj==='piscine'?GP_COM.anDistPisc:GP_COM.anDist;if(d!=null&&d>lim+0.05)K.dist={d,lim};if(d!=null)add(d<=lim+0.05?'g':'r',`À ${fmt(d)} m de l'habitation pour ${lim} m maximum`,'Des dérogations sont possibles seulement pour des contraintes de terrain avérées.',src)}
       if(pj!=='piscine'){const e=sf.emprise;if(e>GP_COM.anEmp+0.05)K.empAn=e;add(e<=GP_COM.anEmp+0.05?'g':'r',`Emprise de l'annexe : ${fmt(e,0)} m² pour ${GP_COM.anEmp} m² maximum`,(()=>{try{const O=openPart();return O?`Partie fermée ${fmt(sf.empClos,0)} m² + abri ouvert ${fmt(e-sf.empClos,0)} m² : un seul bâtiment, donc une seule annexe. Deux bâtiments distincts (atelier ≤ 50 m² + carport ≤ 50 m²) compteraient comme deux annexes.`:''}catch(e){return''}})(),src)}}}
   // ----- hauteurs
+  const nIt0=it.length;
   if(isB){const accol=(()=>{try{const ne=nearestExisting();return ne&&ne.d<0.1}catch(e){return false}})();
     if(pj==='annexe'||pj==='carport'){if(accol)add('o','Annexe accolée','Sa hauteur ne doit pas dépasser celle de la construction existante.',src);
       else{const lim=pj==='carport'?GP_COM.carportH:GP_COM.annexeH;const v=pj==='carport'?h.hF:h.hE;if(v>lim+0.005)K.hAn={v,lim};add(v<=lim+0.005?'g':'r',`Hauteur ${pj==='carport'?'du carport':'de l\'annexe'} : ${fmt(v)} m pour ${fmt(lim)} m maximum`,`Mesurée au milieu de la façade, depuis le terrain avant travaux, ${pj==='carport'?'au point le plus haut':'jusqu\'à l\'égout'}.${pj==='annexe'?' Un carport (abri pour véhicules non entièrement clos) a droit à 4 m.':''}`,src)}}
     else if(R.h){if(h.hE>R.h+0.005)K.hZ={v:h.hE,lim:R.h};add(h.hE<=R.h+0.005?'g':'r',`Hauteur : ${fmt(h.hE)} m pour ${fmt(R.h)} m maximum`,'À l\'égout, au milieu de la façade, depuis le terrain avant travaux.',src)}
+    else if(R.hF){if(h.hF>R.hF+0.005)K.hZ={v:h.hF,lim:R.hF};add(h.hF<=R.hF+0.005?'g':'r',`Hauteur totale : ${fmt(h.hF)} m pour ${fmt(R.hF)} m maximum`,'Au faîtage (point le plus haut), depuis le terrain avant travaux.',src)}
     // emprise au sol de zone
     if(R.emp){const tot=sf.emprise+exKept().reduce((a,e)=>a+exArea(e),0);const A=parcelArea();const pc=A?tot/A*100:0;if(pc>R.emp+0.05)K.empZ={tot,A,max:R.emp*A/100};add(pc<=R.emp+0.05?'g':'r',`Emprise au sol totale : ${fmt(pc,0)} % du terrain pour ${R.emp} % maximum`,`${fmt(tot,0)} m² bâtis sur ${fmt(A,0)} m².`,src)}
     // recul sur voie
-    if(R.r1!=null&&D.dv!=null){const AR=Array.isArray(R.r1);const r1=AR?R.r1[1]:R.r1;const rd=AR?R.r1[0]:r1;if(r1>0&&D.dv+0.005<r1)K.r1={d:D.dv,r:r1};
-      if(r1>0){const lv=D.dv+0.005<r1?(R.r1alt?'o':'r'):(AR&&D.dv+0.005<rd)?'o':'g';add(lv,`Recul sur la voie : ${fmt(D.dv)} m pour ${r1} m minimum`,R.r1alt&&D.dv+0.005<r1?'Possible seulement si vous vous alignez sur les constructions voisines : à justifier sur le plan de masse.':AR?(lv==='o'?`Si la voie est une route départementale, il faut ${rd} m : vérifiez le statut de la route.`:`${rd} m le long d'une route départementale.`):'',src)}}
-    if(R.r2!=null&&D.dl!=null&&pj!=='annexe'&&pj!=='carport'){const r2=R.r2==='H/2'?Math.max(R.r2min||3,(h.hE||0)/2):R.r2;const bl=(D.pairs||[]).filter(x=>!x.e.voie&&(x.d<0.05?!R.r2lim:x.d+0.005<r2));const ok=!bl.length;const dd=ok?D.dl:Math.min(...bl.map(x=>x.d));if(!ok)K.r2={d:dd,r:r2,lim:R.r2lim};add(ok?'g':'r',`Retrait des limites : ${fmt(dd)} m pour ${fmt(r2)} m minimum`,R.r2lim?'Implantation en limite également possible.':'',src)}
+    if(R.r1!=null&&D.dv!=null&&!(R.r1z&&D.dv<0.05)){const AR=Array.isArray(R.r1);const r1=AR?R.r1[1]:R.r1;const rd=AR?R.r1[0]:r1;if(r1>0&&D.dv+0.005<r1)K.r1={d:D.dv,r:r1};
+      const eqOver=R.r1eq&&D.dv>r1+0.3;if(eqOver)K.r1eq={d:D.dv,r:r1};
+      if(r1>0){const lv=D.dv+0.005<r1?(R.r1alt?'o':'r'):eqOver?'o':(AR&&D.dv+0.005<rd)?'o':'g';add(lv,R.r1eq?`Recul sur la voie : ${fmt(D.dv)} m pour ${r1} m imposés`:`Recul sur la voie : ${fmt(D.dv)} m pour ${r1} m minimum${R.r1z?' (ou à l\'alignement)':''}`,eqOver?`Le règlement dit « à ${r1} m de l'alignement » : c'est une distance imposée, pas un minimum. Placez la façade à ${r1} m de la rue, ou alignez-la sur les maisons voisines (à montrer sur le plan de masse).`:R.r1alt&&D.dv+0.005<r1?'Possible seulement si vous vous alignez sur les constructions voisines : à justifier sur le plan de masse.':AR?(lv==='o'?`Si la voie est une route départementale, il faut ${rd} m : vérifiez le statut de la route.`:`${rd} m le long d'une route départementale.`):'',src)}}
+    if(R.r2!=null&&D.dl!=null&&pj!=='annexe'&&pj!=='carport'){const r2=R.r2==='H/2'?Math.max(R.r2min||3,(h.hE||0)/2):R.r2;const bl=(D.pairs||[]).filter(x=>!x.e.voie&&(x.d<0.05?!R.r2lim:x.d+0.005<r2));const ok=!bl.length;const dd=ok?D.dl:Math.min(...bl.map(x=>x.d));if(!ok)K.r2={d:dd,r:r2,lim:R.r2lim};const onL=(D.pairs||[]).filter(x=>!x.e.voie&&x.d<0.05),oth=(D.pairs||[]).filter(x=>!x.e.voie&&x.d>=0.05);
+      add(ok?'g':'r',ok&&onL.length?`En limite séparative (autorisé)${oth.length?`, à ${fmt(Math.min(...oth.map(x=>x.d)))} m des autres limites`:''}`:`Retrait des limites : ${fmt(dd)} m pour ${fmt(r2)} m minimum`,ok&&onL.length?`Ailleurs, ${fmt(r2)} m minimum.`:R.r2lim?'Implantation en limite également possible.':'',src)}
     if(R.r3){let ne=null;try{ne=nearestExisting()}catch(e){}const isAn=pj==='annexe'||pj==='carport';const exempt=(R.r3an&&isAn)||(R.r3an20&&isAn&&sf.emprise<=20.05);
       if(ne&&ne.d>=0.1&&!exempt){const ok=ne.d+0.005>=R.r3;if(!ok)K.r3={d:ne.d,r:R.r3};add(ok?'g':'r',`Écart avec « ${ne.e.usage||'la construction voisine'} » : ${fmt(ne.d)} m pour ${R.r3} m minimum`,'Distance entre deux constructions non accolées sur le même terrain.',src)}}
     if(R.pt){const A=parcelArea();const tot=sf.emprise+exKept().reduce((a,e)=>a+exArea(e),0);const lib=A?100-tot/A*100:0;const ok=lib-R.pt>=15;add(ok?'g':'o',`Pleine terre : environ ${fmt(lib,0)} % libres pour ${R.pt} % minimum`,ok?'Estimation hors allées, terrasses et piscine : la marge est confortable.':'Estimation hors allées, terrasses et piscine : comptez précisément les surfaces imperméabilisées.',src)}}
   if(pj==='cloture'){let hm=0;try{hm=Math.max(0,...(S.clo||[]).map(c=>+c.h||0))}catch(e){}const ppri=it.some(x=>/prévention des risques/.test(x.t));if(hm)add(hm<=(ppri?1.2:1.8)+0.005?'g':'r',`Clôture : ${fmt(hm)} m pour ${ppri?'1,20':'1,80'} m maximum`,'1,50 m si mur plein sur la voie ; fil barbelé interdit.',src)}
   if(/^dp-(facade|toiture)/.test(pj))add('g','Travaux sur l\'existant admis','Respectez les règles d\'aspect de la zone (teintes, matériaux).',src);
+  if(AR)for(let i=nIt0;i<it.length;i++)if(it[i].l==='r'){it[i].l='o';it[i].s=(it[i].s?it[i].s+' ':'')+'Chiffre lu automatiquement : vérifiez-le dans le règlement avant de modifier le projet.'}
   return feuOut(it,ref,K)}
 function feuOut(it,ref,K){const c=it.some(x=>x.l==='r')?'r':it.some(x=>x.l==='o')?'o':it.length?'g':'o';return{c,ref,K:K||{},pi:K?feuPistes(K,c):[],it:it.sort((a,b)=>'rog'.indexOf(a.l)-'rog'.indexOf(b.l)),t:c==='r'?'Ce projet n\'est pas autorisé en l\'état':c==='o'?'Faisable sous conditions — à vérifier':'Projet faisable selon les règles connues'}}
 
@@ -4322,13 +4373,16 @@ function feuHTML(full){const fo=false;let F;try{F=feasibility()}catch(e){return'
 
 /* ================= Paramétrage facile ================= */
 /* règles de la zone (Grand Périgueux) */
-function feuZoneR(){try{const Z=S.terrain.zone;if(!Z||S.demo)return null;const sec=gpSecteur();if(!sec)return null;const tab=GP_Z[sec===1?2:sec];const zk=zoneKey(Z.libelle,tab);return zk?{...tab[zk],zk,sec}:null}catch(e){return null}}
-function gpRegles(){const R=feuZoneR();if(!R)return null;const r1=R.r1==null?null:Array.isArray(R.r1)?R.r1[1]:R.r1;const r2=R.r2==null?null:R.r2==='H/2'?3:R.r2;
-  return{key:R.sec+'|'+R.zk,lbl:`PLUi du Grand Périgueux, secteur ${R.sec}, zone ${R.zk}`,v:{reculVoie:r1,reculLim:r2,limiteOk:!!R.r2lim,hMax:R.h??null,hRef:'egout',hPoint:'milieu',annexeH:GP_COM.annexeH,annexeEmp:R.an?GP_COM.anEmp:null,carportH:GP_COM.carportH,hClo:1.8,ces:R.emp??null}}}
+function feuZoneR(){try{const Z=S.terrain.zone;if(!Z||S.demo)return null;const sec=gpSecteur();const tab=sec&&GP_Z[sec];const zk=tab&&zoneKey(Z.libelle,tab);return zk?{...tab[zk],zk,sec}:pluAutoR()}catch(e){return null}}
+function gpRegles(){const R=feuZoneR();if(!R)return null;
+  if(R.auto){const v={reculVoie:null,reculVoieEq:false,reculLim:null,limiteOk:false,hMax:null,ces:null};const r1=R.r1==null?null:Array.isArray(R.r1)?R.r1[1]:R.r1;if(r1!=null){v.reculVoie=r1;v.reculVoieEq=!!R.r1eq}if(R.r2!=null){v.reculLim=R.r2==='H/2'?(R.r2min||3):R.r2;v.limiteOk=!!R.r2lim}
+    if(R.h){v.hMax=R.h;v.hRef='egout'}else if(R.hF){v.hMax=R.hF;v.hRef='faitage'}if(R.emp!=null)v.ces=R.emp;const Z=S.terrain.zone;
+    return{auto:true,key:'auto|'+R.zk+'|'+R.p0,lbl:`Règlement du ${Z.doc||'PLU'}, zone ${R.code||R.zk} (pages ${R.p0} à ${R.p1}), lu automatiquement par l'appli`,v}}const r1=R.r1==null?null:Array.isArray(R.r1)?R.r1[1]:R.r1;const r2=R.r2==null?null:R.r2==='H/2'?3:R.r2;
+  return{key:R.sec+'|'+R.zk,lbl:`PLUi du Grand Périgueux (version du ${GP_VER_TXT}), secteur ${R.sec}, zone ${R.zk}`,v:{reculVoie:r1,reculVoieEq:!!R.r1eq,reculLim:r2,limiteOk:!!R.r2lim,hMax:R.h??null,hRef:'egout',hPoint:'milieu',annexeH:GP_COM.annexeH,annexeEmp:R.an?GP_COM.anEmp:null,carportH:GP_COM.carportH,hClo:1.8,ces:R.emp??null}}}
 function gpAutoRegles(force){const G=gpRegles();if(!G)return false;if(!force&&S.regles.autoKey===G.key)return false;Object.assign(S.regles,G.v);S.regles.autoKey=G.key;S.regles.autoLbl=G.lbl;try{fillInputs()}catch(e){}return true}
 function reglAutoHTML(){const G=gpRegles();if(!G)return S.terrain.zone&&!S.demo?'<p class="hint">Pour cette commune, l\'appli ne connaît pas encore les chiffres du règlement : reportez-les ci-dessous.</p>':'';
   const same=S.regles.autoKey===G.key&&Object.entries(G.v).every(([k,v])=>(S.regles[k]??null)==v);
-  return`<div class="regl-auto${same?'':' mod'}"><b>${same?'✓ Règles remplies automatiquement':'Règles modifiées à la main'}</b><span>${esc(G.lbl)}. ${same?'Vérifiez-les : vous pouvez les modifier.':'Les valeurs ci-dessous ne correspondent plus au règlement.'}</span>${same?'':'<button class="btn sm" type="button" data-reglauto>Remettre les valeurs du PLUi</button>'}</div>`}
+  return`<div class="regl-auto${same?'':' mod'}"><b>${same?(G.auto?'✓ Règles lues automatiquement — à vérifier':'✓ Règles remplies automatiquement'):'Règles modifiées à la main'}</b><span>${esc(G.lbl)}. ${same?(G.auto?'L\'appli a lu le règlement de votre zone : contrôlez chaque chiffre avec « Lire le règlement » (phrases et pages).':'Vérifiez-les : vous pouvez les modifier.'):'Les valeurs ci-dessous ne correspondent plus au règlement.'}</span>${same?'':`<button class="btn sm" type="button" data-reglauto>${G.auto?'Remettre les valeurs lues':'Remettre les valeurs du PLUi'}</button>`}</div>`}
 
 /* plan de masse : où le bâtiment peut se placer */
 let ZOKN=0;
@@ -4847,7 +4901,7 @@ function renderChecks(){let w=$('#w-checks');if(!w){w=document.createElement('di
   const nb=C.filter(c=>c.lvl==='bad').length,nw=C.filter(c=>c.lvl==='warn').length;const ch=$('#chkChip');
   ch.innerHTML=`<span class="d" style="background:${nb?'#E07A6F':nw?'#E3B04B':'#7CC39A'}"></span>${nb?nb+' non-conformité'+(nb>1?'s':''):nw?nw+' point'+(nw>1?'s':'')+' à compléter':'Dossier cohérent'}`;
   ch.style.background='#26322F';ch.style.color='#fff';try{const F=feasibility();if(F.c==='r'){ch.innerHTML=`<span class="d" style="background:#E5483A"></span>Projet non autorisé par le PLU`;ch.style.background='#8E2A20'}}catch(e){}progRender()}
-function renderSide(){if(gpAutoRegles()){toast('Règles de votre zone remplies automatiquement depuis le PLUi. Vérifiez-les à l\'étape 1 (Terrain).',5000);save()}renderModeUI();{const gb=$('#gpuBox');if(gb)gb.innerHTML=gpuHTML();const fb=$('#feuBox'),fb2=$('#feuBox2');if(fb||fb2){const hh=feuHTML(false);if(fb)fb.innerHTML=hh;if(fb2)fb2.innerHTML=hh}}if(typeof swRender==='function')swRender();try{easyRender()}catch(e){}try{stepApply()}catch(e){}$$('input.dmode').forEach(r=>r.checked=r.value===mode());renderImpl();{const ph=S.photos;const pc=$('#insPhotoCtl');if(pc)pc.hidden=!ph.ins;const img=ph.insMode==='image';$('#insImageCtl').hidden=!img;$('#insAutoCtl').hidden=img;$('#insTreesRow').hidden=!!ph.ins;
+function renderSide(){if(gpAutoRegles()){toast(S.regles.autoKey&&/^auto\|/.test(S.regles.autoKey)?'Chiffres du règlement lus automatiquement et reportés. Vérifiez-les à l\'étape 1 (Terrain).':'Règles de votre zone remplies automatiquement depuis le PLUi. Vérifiez-les à l\'étape 1 (Terrain).',5000);save()}renderModeUI();{const gb=$('#gpuBox');if(gb)gb.innerHTML=gpuHTML();const fb=$('#feuBox'),fb2=$('#feuBox2');if(fb||fb2){const hh=feuHTML(false);if(fb)fb.innerHTML=hh;if(fb2)fb2.innerHTML=hh}}if(typeof swRender==='function')swRender();try{easyRender()}catch(e){}try{stepApply()}catch(e){}$$('input.dmode').forEach(r=>r.checked=r.value===mode());renderImpl();{const ph=S.photos;const pc=$('#insPhotoCtl');if(pc)pc.hidden=!ph.ins;const img=ph.insMode==='image';$('#insImageCtl').hidden=!img;$('#insAutoCtl').hidden=img;$('#insTreesRow').hidden=!!ph.ins;
     const IC=insCamera();const ae=document.activeElement;if(ae!==$('#insDist'))$('#insDist').value=IC.dist.toFixed(1);if(ae!==$('#insAz'))$('#insAz').value=Math.round(IC.az)}{const mr=$('#monoInvRow');if(mr)mr.hidden=S.projet.toit!=='mono'}
   const T=S.terrain;$('#topAddr').textContent=(S.demo?'Exemple — ':'')+(adresseTerrain()||T.label||'');
   $('#plist').innerHTML=T.parcels.map(p=>`<span class="pchip">${esc(p.section)} ${esc(String(p.numero).replace(/^0+/,''))} · ${fmt(p.contenance||0,0)} m²</span>`).join('');
@@ -5108,6 +5162,120 @@ function themeHits(paras,th){const scored=[];for(const x of paras){if(x.t.length
     let sc=1;if(th.num&&new RegExp(th.num.source).test(x.t))sc+=3;if(STRONG.test(x.t))sc+=2;if(th.neg&&th.neg.test(x.t))sc-=4;if(x.t.length>900)sc-=1;scored.push({...x,sc})}
   return scored.sort((a,b)=>b.sc-a.sc).slice(0,4).filter(x=>x.sc>0).sort((a,b)=>a.p-b.p)}
 function themeCands(hits,th){const c=[];if(!th.num)return c;for(const h of hits.slice().sort((a,b)=>b.sc-a.sc).slice(0,3)){if(th.neg&&th.neg.test(h.t))continue;for(const m of h.t.matchAll(th.num)){const v=parseFloat(m[1].replace(',','.'));if(v>=th.rng[0]&&v<=th.rng[1]&&!c.includes(v))c.push(v)}}return c.slice(0,6)}
+/* ===== Lecture automatique d'un règlement de PLU (texte par page → règles de la zone) ===== */
+/* pages : tableau de textes (une entrée par page, lignes séparées par \n) ; lib : libellé GPU de la zone (ex. « UBa ») */
+function pluNorm(t){return String(t||'').replace(/\ufffd/g,'ti').replace(/[\u00a0\u202f]/g,' ').replace(/[ \t]+/g,' ').replace(/\u2019/g,"'")}
+/* police sans table Unicode (texte décalé de 29 caractères, ex. « 3ODQ/RFDO » pour « Plan Local ») */
+function pluFixFont(pages){const sc=t=>(t.match(/\b(de|la|les|des|et|en|du|zone)\b/gi)||[]).length;const all=pages.join('\n').slice(0,40000);
+  const sh=t=>t.replace(/[\u0021-\u005d]/g,c=>{const k=c.charCodeAt(0)+29;return String.fromCharCode(k===0x7f?0x20:k)});
+  if(sc(all)*4>=sc(sh(all))||sc(sh(all))<50)return pages;const o=pages.map(sh);o.shifted=true;return o}
+function pluEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+/* codes candidats : « UBa1 » → UBa1, UBa, UB */
+function pluCodes(lib){const L=String(lib||'').trim().replace(/\s+/g,'');const out=[];let c=L;while(c.length>=1){out.push(c);const m=c.match(/^(.*?)([a-z0-9+*]|[A-Z](?=[a-z]))$/);if(!m||!m[1]||/^\d*$/.test(m[1]))break;c=m[1];if(c.length<1)break}
+  return[...new Set(out)].filter(x=>x.length>=1)}
+const PLU_HEAD=code=>{const C=pluEsc(code);return new RegExp(`(?:(?:dispositions|r[èe]gles?|r[èe]glement|prescriptions)\\s+(?:applicables?|relatives?|propres?|sp[ée]cifiques?)\\s+(?:[àa]\\s+la\\s+|aux?\\s+)?zones?\\s+|chapitre[^\\n]{0,40}zone\\s+|r[èe]glement\\s+[ée]crit\\s*[-–:]\\s*zone\\s+|secteur\\s+\\d+\\s*:\\s*zone\\s+|^\\s*zone\\s+|\\bzone\\s+(?=${C}\\s*$)|\\(\\s*(?=${C}\\s*\\)))(${C})(?![A-Za-z0-9])`,'im')};
+const PLU_ANYHEAD=/(?:(?:dispositions|r[èe]gles?|r[èe]glement)\s+(?:applicables?|relatives?|propres?|sp[ée]cifiques?)\s+(?:[àa]\s+la\s+)?zone\s+|chapitre[^\n]{0,40}zone\s+|r[èe]glement\s+[ée]crit\s*[-–:]\s*zone\s+|secteur\s+\d+\s*:\s*zone\s+|^\s*zone\s+)(\d?[A-Z]{1,4}[A-Za-z0-9+]*)\b/im;
+const pluCodeOk=c=>/^\d?[A-Z]{1,4}(?:[a-z][a-z0-9+]*|\d[A-Za-z0-9+]*|\+)?$/.test(c)&&!/^(ET|OU|DU|DE|DES|LA|LE|LES|AU|AUX)$/.test(c);
+function pluIsToc(t){const L=t.split('\n');let n=0,z=new Set();for(const l of L){if(/\.{4,}\s*\d+\s*$|\s\d{1,3}\s*$/.test(l)&&/zone/i.test(l)){n++;const m=l.match(/zone\s+(\d?[A-Z][A-Za-z0-9]*)/i);if(m)z.add(m[1])}}return n>=4||z.size>=4||/table des mati[èe]res|sommaire/i.test(t.slice(0,400))&&n>=2}
+/* repère, pour chaque page, la zone dont elle parle (titre de chapitre ou en-tête courant) */
+function pluZoneOfPages(pages){const Z=[];let cur=null;for(let i=0;i<pages.length;i++){const t=pages[i];if(pluIsToc(t)){Z.push(null);continue}
+    let m=null;const L=t.split('\n').filter(l=>l.trim());
+    for(const l of L.slice(0,40)){if(l.length>110)continue;const h=l.match(PLU_ANYHEAD);if(h&&pluCodeOk(h[1])){m=h[1];break}}
+    if(!m){for(const l of L.slice(0,40)){const hz=l.match(/^\s*ZONES?\s+[A-ZÀ-Ü' -]{3,60}\(\s*(\d?[A-Z]{1,4}[A-Za-z0-9+]*)\s*\)\s*$/);if(hz&&pluCodeOk(hz[1])){m=hz[1];break}}}
+    if(!m){for(const l of L.slice(0,6)){const hd=l.match(/\bZONE\s+(\d?[A-Z]{1,4}[A-Za-z0-9+]*)\s*$/);if(hd&&pluCodeOk(hd[1])&&l.length<120){m=hd[1];break}}}
+    if(!m){const g=t.slice(0,600).match(/dispositions\s+(?:g[ée]n[ée]rales|communes)|titre\s+i\b|lexique|d[ée]finitions/i);if(g&&!cur)m='__GEN'}
+    if(m)cur=m;Z.push(cur)}return Z}
+function pluClean(pages){const cnt=new Map();const key=l=>l.trim().replace(/\d+/g,'#').toLowerCase();
+  for(const t of pages){const seen=new Set();for(const l of t.split('\n')){const k=key(l);if(k.length<4||seen.has(k))continue;seen.add(k);cnt.set(k,(cnt.get(k)||0)+1)}}
+  const lim=Math.max(4,pages.length*0.25);return pages.map(t=>t.split('\n').filter(l=>{const k=key(l);return !(k.length>=4&&cnt.get(k)>=lim&&!/zone\s/i.test(l))||/^\s*zone\s/i.test(l)}).filter(l=>!/^\s*\[?\d{1,4}\]?\s*$/.test(l)).join('\n'))}
+function pluChapter(pages,lib){const Z=pluZoneOfPages(pages);const codes=pluCodes(lib);
+  for(const code of codes){const idx=[];for(let i=0;i<Z.length;i++){const z=Z[i];if(!z)continue;if(z===code||(code.length>=2&&z.startsWith(code)&&!codes.includes(z)&&code!==z&&z.length>code.length&&false))idx.push(i)}
+    if(idx.length){const runs=[[idx[0]]];for(const i of idx.slice(1)){const R=runs[runs.length-1];if(i-R[R.length-1]<=2)R.push(i);else runs.push([i])}return{code,pages:runs[0],runs:runs.length,zones:Z}}}
+  /* repli : en-tête « zone UB » (famille) */
+  for(const code of codes){const idx=[];for(let i=0;i<Z.length;i++){const z=Z[i];if(z&&code.startsWith(z)&&z.length>=2)idx.push(i)}if(idx.length)return{code:codes[codes.length-1],fam:true,pages:idx,zones:Z}}
+  return{code:null,pages:[],zones:Z}}
+function pluGenPages(Z){const idx=[];for(let i=0;i<Z.length;i++)if(Z[i]==='__GEN')idx.push(i);return idx}
+/* phrases avec leur page */
+const PLU_CTX=/hauteur|emprise|implantation|recul|retrait|limites?\s+s[ée]paratives?|voies|espaces?\s+(?:libres|verts)|pleine\s+terre|imperm|cl[ôo]ture|stationnement|aspect|toiture|fa[çc]ade|annexe|piscine|destination|usage|interdi|autoris|desserte|r[ée]seaux|article/i;
+function pluSentences(pages,idx){const S=[];let ctx='',lead='',wasHead=false;for(const i of idx){let t=pluNorm(pages[i]);t=t.replace(/-\n(?=[a-zà-ü])/g,'');
+    const L=t.split('\n');let buf='';const flush=()=>{const p=buf.replace(/\s+/g,' ').trim();buf='';if(p.length<12)return;for(const q of p.split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ü•\-–>»«])/)){if(q.length<12||q.length>=700)continue;const isLead=/(?::|\bsoit|\bsuivantes?\s*:?)\s*$/i.test(q)&&q.length<200;S.push({t:q,p:i+1,ctx,lead:isLead?'':lead});if(isLead)lead=q;else if(!/^[•\-–o·▪>]/.test(q))lead=''}};
+    for(const l0 of L){const l=l0.trim();if(!l)continue;
+      const head=l.length<=80&&!/[.;,]$/.test(l)&&PLU_CTX.test(l)&&!/\d\s*(m\b|m[èe]tres|%)/.test(l)&&(/^[A-ZÀ-Ü0-9]/.test(l));
+      if(head){flush();ctx=l;lead='';wasHead=true;continue}
+      if(wasHead&&l.length<=40&&/^[a-zà-ü(]/.test(l)&&!/[.;:,]$/.test(l)){ctx+=' '+l;continue}wasHead=false;
+      if(/^\s*[•\-–o·▪>]\s/.test(l0)||/^\s*\d+[.)]\s/.test(l0)){flush()}
+      buf+=' '+l;if(/[.;!?]$/.test(l))flush()}
+    flush()}return S}
+const NUM='(\\d{1,3}(?:[,.]\\d{1,2})?)';
+const PLU_TH={
+  h:{kw:/hauteur/i,no:/serres?\b|murs?\b|enrochement|talus|cl[ôo]ture|muret|mur\s+de\s+sout|haie|portail|annexe|abri|piscine|garage|carport|d[ée]pendance|enseigne|antenne|chemin[ée]e|[ée]olienne|panneau|exhaussement|affouillement|sous[- ]plafond|niveau.*plancher|1,80\s*m.*plancher|vide sanitaire|haut(eur)?\s+du\s+rez|seuil/i},
+  emp:{kw:/[Ee]mprise\s+au\s+sol|EMPRISE\s+AU\s+SOL|[Cc]oefficient\s+d.emprise|\bC\.?E\.?S\.?\b(?=[^a-z])/,no:/annexe|abri|piscine|extension\s+(?:mesur|limit)|\bm²/i},
+  r1:{kw:/(voies?|emprises?\s+publiques?|alignement|domaine\s+public|routes?\s+d[ée]partementales?)/i,need:/(recul|retrait|implant|distance|alignement|[ée]difi)/i,no:/limites?\s+s[ée]paratives?|fa[çc]ade\s+sur\s+voie|unit[ée]\s+fonci[èe]re\s+ayant|annexe|abri|piscine|cl[ôo]ture|portail|acc[èe]s\b|stationnement|largeur|plate-forme|chauss[ée]e|desserte|voirie\s+nouvelle|impasse|bande\s+d.implantation|enseigne|r[ée]seau|carrefour/i},
+  r2:{kw:/\bR2\b|limites?\s+s[ée]paratives?|limites?\s+(?:lat[ée]rales|de\s+fond)/i,need:/(recul|retrait|distance|implant|joignant|en\s+limite|sur\s+(?:la|une|les)\s+limite|H\s*\/\s*2|moiti[ée])/i,no:/annexe|abri|piscine|cl[ôo]ture|haie|plantation|arbre|portail/i},
+  pt:{kw:/pleine\s+terre|espaces?\s+verts?|non\s+imperm[ée]abilis|espaces?\s+libres?|v[ée]g[ée]talis|biotope/i,need:/%/,no:/stationnement|espace\s+public|retrait\s+est\s+pr[ée]sent|marge\s+de\s+recul|bande\s+de|aire\s+de\s+jeux|op[ée]rations?\s+d.ensemble|lotissement|logements/i}};
+function pluScore(s,th,code,fam,codes){codes=codes||[code];let sc=0;const T=PLU_TH[th];const inT=T.kw.test(s.t),inC=T.kw.test(s.ctx||'');if(!inT&&!inC)return-99;if(!inT)sc-=1;const full=s.t+' '+(s.ctx||'');if(T.need&&!T.need.test(full)&&!(th==='h'&&inC&&/\bH\b/.test(s.t)))return-99;if(inC&&!inT&&T.no&&T.no.test(s.ctx))return-99;if(T.no&&T.no.test(s.t))sc-=6;
+  if(/\d/.test(s.t))sc+=2;if(/non\s+(r[ée]glement[ée]e?|r[ée]glement[ée]s?)|n.est\s+pas\s+r[ée]glement/i.test(s.t))sc+=3;
+  if(/maxim|ne\s+(peut|pourra|doit|devra)\s+(pas\s+)?(exc[ée]der|d[ée]passer)|inf[ée]rieure?\s+ou\s+[ée]gale?|au\s+plus|limit[ée]e?\s+[àa]|minim|au\s+moins|sup[ée]rieure?\s+ou\s+[ée]gale?|[ée]gale?\s+[àa]/i.test(s.t))sc+=3;
+  if(th==='h'&&inC&&/\bH\b/.test(s.t))sc+=2;
+  /* mentions de secteurs : bonus si le secteur cité est le nôtre, malus si c'en est un autre */
+  const sect=[...(s.t+' '+(s.lead||'')).matchAll(/\b(?:secteurs?|zones?|sous-secteurs?)\s+((?:\d?[A-Z]{1,4}[A-Za-z0-9+]*(?:\s*(?:,|et|ou)\s*)?)+)/g)].map(m=>m[1].split(/\s*(?:,|et|ou)\s*/)).flat().filter(Boolean);
+  if(sect.length){if(sect.includes(codes[0]))sc+=4;else if(sect.some(x=>codes.includes(x)))sc+=2;else sc-=5}
+  if(s.t.length>420)sc-=2;return sc}
+function pluVal(th,t){let m;
+  if(/non\s+(r[ée]glement[ée]e?|r[ée]glement[ée]s?)|n.est\s+pas\s+r[ée]glement/i.test(t)&&!/\d+\s*(m\b|m[èe]tres|%)/.test(t))return{none:true};
+  if(th==='h'){const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');const ctx=t.slice(m.index,m.index+60);if(v>=3&&v<=40)V.push({v,ref:/fa[îi]tage|sommet|hors\s+tout|point\s+le\s+plus\s+haut/i.test(ctx)?'faitage':/acrot[èe]re/i.test(ctx)?'acrotere':/[ée]gout|sabli[èe]re|corniche|gouttière/i.test(ctx)?'egout':null})}
+    if(!V.length)return null;const g=V.find(x=>x.ref==='egout')||V.find(x=>x.ref==null)||V[0];const f=V.find(x=>x.ref==='faitage');
+    const ref=g.ref||(/fa[îi]tage|sommet|hors\s+tout/i.test(t)&&!/[ée]gout|sabli[èe]re/i.test(t)?'faitage':/[ée]gout|sabli[èe]re|corniche/i.test(t)?'egout':null);return{v:g.ref==='faitage'?null:g.v,ref:ref==='acrotere'?'egout':ref,hF:f?f.v:(ref==='faitage'?g.v:null)}}
+  if(th==='emp'||th==='pt'){m=t.match(/(\d{1,3}(?:[,.]\d)?)\s*%/);return m?{v:+m[1].replace(',','.')}:null}
+  if(th==='r1'){const al=/(?:[àa]|sur)\s+l.alignement|en\s+limite\s+(?:de\s+la\s+)?(?:voie|emprise)/i.test(t);const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');if(v<=35)V.push(v)}
+    const rd=/d[ée]partementale|RD\s*\d|nationale/i.test(t);if(!V.length&&al)return{v:0,al:true};if(!V.length)return null;
+    const eq=/(?:^|[^a-z])[àa]\s+\d+(?:[,.]\d+)?\s*m(?:[èe]tres?)?\s+(?:de|par\s+rapport)|[ée]gale?\s+[àa]\s+\d|=\s*\d/i.test(t)&&!/minim|au\s+moins|sup[ée]rieur/i.test(t);
+    return{v:rd&&V.length>1?Math.min(...V):V[0],rd:rd&&V.length>1?Math.max(...V):null,al,eq}}
+  if(th==='r2'){const lim=/joignant|en\s+limite|sur\s+(?:la|une|les|l.une\s+des)\s+limites?|implant[ée]es?\s+(?:en|sur)\s+(?:la\s+)?limite|[ée]gal\s+[àa]\s+0\s*m/i.test(t)&&!/interdit|ne\s+(?:peut|peuvent|doit|doivent)\s+(?:pas\s+)?[êe]tre\s+implant[ée]es?\s+(?:en|sur)/i.test(t);
+    const lim2=/en\s+cas\s+de\s+retrait|si\s+(?:la\s+construction|le\s+b[âa]timent|elles?)\s+(?:n.est|ne\s+sont)\s+pas\s+(?:implant[ée]es?\s+)?(?:en|sur\s+la)\s+limite|[àa]\s+d[ée]faut\s+d.(?:une\s+)?implantation\s+(?:en|sur\s+la)\s+limite|lorsqu.(?:elles?|une\s+construction)\s+ne\s+(?:sont|est)\s+pas\s+(?:implant[ée]e?s?\s+)?en\s+limite/i.test(t);
+    const h2=/H\s*\/\s*2|moiti[ée]\s+de\s+(?:la\s+)?(?:sa\s+|leur\s+)?hauteur|L\s*[=≥>]+\s*H\s*\/\s*2/i.test(t);const re=new RegExp(NUM+'\\s*(?:m\\b|m[èe]tres?)','gi');const V=[];while((m=re.exec(t))){const v=+m[1].replace(',','.');if(v>0&&v<=20)V.push(v)}
+    if(!V.length&&!h2&&!lim)return null;return{v:h2?'H/2':V.length?Math.min(...V):null,min:h2&&V.length?Math.min(...V):null,lim:lim||lim2}}
+  return null}
+function pluRead(pages0,lib,range){const fx=pluFixFont(pages0.map(pluNorm));if(fx.shifted)return{code:null,fam:false,runs:0,pages:[],th:{},illisible:true};const pages=pluClean(fx);let ch=pluChapter(pages,lib);if(!ch.pages.length&&range){const ix=[];for(let i=range[0];i<Math.min(range[1],pages.length);i++)ix.push(i);ch={code:pluCodes(lib).slice(-1)[0]||lib,pages:ix,zones:ch.zones,fam:false}}const res={code:ch.code,fam:!!ch.fam,runs:ch.runs||1,pages:ch.pages.map(i=>i+1),th:{}};if(!ch.pages.length){const w=(pages.join(' ').match(/\b(de|la|les|des|et|en|du)\b/gi)||[]).length;if(w<pages.length*8)res.illisible=true;return res}
+  const S=pluSentences(pages,ch.pages);const gen=pluGenPages(ch.zones);const SG=gen.length?pluSentences(pages,gen):[];const LC=pluCodes(lib);const fam=LC.slice(-1)[0];
+  for(const th of Object.keys(PLU_TH)){let best=[];for(const s of S){const sc=pluScore(s,th,ch.code,fam,LC);if(sc>-50)best.push({...s,sc})}
+    best.sort((a,b)=>b.sc-a.sc||a.p-b.p);let src='zone';
+    if(!best.length||best[0].sc<3){const bg=[];for(const s of SG){const sc=pluScore(s,th,ch.code,fam,LC);if(sc>-50)bg.push({...s,sc})}bg.sort((a,b)=>b.sc-a.sc);if(bg.length&&bg[0].sc>=4&&(!best.length||bg[0].sc>best[0].sc)){best=bg;src='commun'}}
+    const top=best.slice(0,3);let val=null;if(src==='zone')for(const s of top){if(s.sc<2)break;val=pluVal(th,s.t);if(val){val.p=s.p;val.q=s.t;break}}
+    if(th==='r2'&&val&&!val.lim&&src==='zone'&&best.slice(0,4).some(s=>s.sc>=2&&/joignant\s+la\s+limite|en\s+limite\s+s[ée]parative|sur\s+(?:la|une|les)\s+limites?\s+s[ée]parative/i.test(s.t)&&!/interdit/i.test(s.t)))val.lim=true;
+    res.th[th]={val,src,q:top.map(s=>({t:(s.lead?s.lead+' … ':'')+s.t,p:s.p,sc:s.sc}))}}
+  return res}
+const PLU_TXT='atelier-plu-txt-v1',PLU_AV=1;
+/* texte complet du règlement, gardé dans le cache du navigateur (une seule lecture par version du document) */
+async function pluFullText(url,onProg){
+  try{const c=await caches.open(PLU_TXT);const r=await c.match(url);if(r){const j=await r.json();if(j&&j.pages&&j.pages.length)return j}}catch(e){}
+  let C=reglCache.get(url);
+  if(!C){const lib=await loadPdfJs();onProg&&onProg('Téléchargement du règlement…',0);const r=await fetch(url);if(!r.ok)throw new Error('règlement introuvable (HTTP '+r.status+')');
+    const doc=await lib.getDocument({data:await r.arrayBuffer()}).promise;C={doc,pages:new Array(doc.numPages).fill(null),full:false};reglCache.set(url,C)}
+  const {doc,pages}=C;const N=doc.numPages;
+  for(let i=0;i<N;i++){if(pages[i]==null)pages[i]=await pageText(doc,i+1);if(i%4===0||i===N-1)onProg&&onProg(`Lecture du règlement : page ${i+1} sur ${N}…`,(i+1)/N)}C.full=true;
+  const out={pages:pages.slice(),N};try{const c=await caches.open(PLU_TXT);await c.put(url,new Response(JSON.stringify(out),{headers:{'Content-Type':'application/json'}}))}catch(e){}
+  return out}
+/* lit le chapitre de la zone et en tire hauteur, emprise, reculs, pleine terre (avec la phrase et la page) */
+async function pluAuto(onProg){const z=S.terrain.zone;const url=reglementUrl(z);if(!z||!url)return null;const L=String(z.libelle||'').trim();
+  if(z.auto&&z.auto.url===url&&z.auto.lib===L&&z.auto.v===PLU_AV)return z.auto;
+  const T=await pluFullText(url,onProg);const filled=T.pages.filter(Boolean);const chars=filled.join('').replace(/\s/g,'').length;
+  let r;if(!filled.length||chars<filled.length*40)r={illisible:true,scan:true,th:{},pages:[]};else r=pluRead(T.pages,L);
+  if(!r.pages.length&&!r.scan){const C=reglCache.get(url);if(C&&C.doc)for(const Lc of zoneCandidates(L)){let rg=null;try{rg=await outlineRange(C.doc,Lc)}catch(e){}if(rg){r=pluRead(T.pages,L,rg);break}}}
+  const cut=t=>String(t||'').slice(0,420);const th={};for(const [k,v] of Object.entries(r.th||{}))th[k]={src:v.src,val:v.val?{...v.val,q:cut(v.val.q)}:null,q:(v.q||[]).map(x=>({t:cut(x.t),p:x.p}))};
+  const A={v:PLU_AV,url,lib:L,code:r.code||null,fam:!!r.fam,pages:r.pages.length?[r.pages[0],r.pages[r.pages.length-1]]:null,illisible:!!r.illisible,scan:!!r.scan,th,N:T.pages.length,at:Date.now()};
+  if(S.terrain.zone===z){z.auto=A;save()}return A}
+/* règles de zone déduites de la lecture automatique (même forme que GP_Z) */
+function pluAutoR(){const Z=S.terrain.zone;if(!Z||S.demo)return null;const A=Z.auto;if(!A||!A.pages||A.lib!==String(Z.libelle||'').trim()||A.url!==reglementUrl(Z))return null;
+  const t=String(Z.typezone||'').replace(/\s/g,'').toUpperCase();if(/^[AN]/.test(t)||(!t&&/^[AN]/.test(Z.libelle)))return null;
+  const V=k=>A.th&&A.th[k]&&A.th[k].src==='zone'?A.th[k].val:null;const act=/^U[XYIKEZ]/.test(Z.libelle||'')||/^\d?AU[XYIKEZ]/.test(Z.libelle||'');
+  const R={auto:true,zk:Z.libelle,code:A.code,p0:A.pages[0],p1:A.pages[1],t:/AU/.test(t)?'Zone à urbaniser':act?'Zone d\'activités ou d\'équipements':'Zone urbaine',hab:act?'act':/AU/.test(t)?'oap':'auto',pg:{}};let n=0;
+  const h=V('h');if(h&&!h.none&&(h.v||h.hF)){if(h.v)R.h=h.v;else R.hF=h.hF;R.pg.h=h.p;n++}
+  const e=V('emp');if(e&&!e.none&&e.v>0&&e.v<=100){R.emp=e.v;R.pg.emp=e.p;n++}
+  const r1=V('r1');if(r1&&!r1.none&&r1.v>0){R.r1=r1.rd&&r1.rd>r1.v?[r1.rd,r1.v]:r1.v;R.r1eq=!!r1.eq;R.r1z=!!r1.al;R.pg.r1=r1.p;n++}
+  const r2=V('r2');if(r2&&!r2.none&&r2.v!=null){R.r2=r2.v;if(r2.min)R.r2min=r2.min;R.r2lim=!!r2.lim;R.pg.r2=r2.p;n++}
+  const pt=V('pt');if(pt&&!pt.none&&pt.v>0&&pt.v<100){R.pt=pt.v;R.pg.pt=pt.p;n++}
+  R.n=n;return n?R:null}
 async function reglementZone(url,L,onProg){
   let C=reglCache.get(url);
   if(!C){const lib=await loadPdfJs();onProg&&onProg('Téléchargement du règlement…',0);const r=await fetch(url);if(!r.ok)throw new Error('règlement introuvable (HTTP '+r.status+')');
@@ -5119,13 +5287,24 @@ async function reglementZone(url,L,onProg){
   for(const Lc of zoneCandidates(L)){const rg=headerRange(pages,Lc)||headingRange(pages,Lc);if(rg)return{pages,range:rg,label:Lc,via:'texte'}}
   return{pages,range:null,label:L}}
 
+/* résumé : un chiffre par thème, avec la phrase exacte et sa page */
+function pluSumHTML(A,url){if(!A||!A.pages)return'';const TH=[['h','Hauteur maximale','hMax'],['emp','Emprise au sol','ces'],['r1','Recul sur la voie','reculVoie'],['r2','Retrait des limites','reculLim'],['pt','Pleine terre / espaces verts',null]];
+  const vt=(k,v)=>{if(!v)return'';if(v.none)return'non réglementé';if(k==='h')return v.v?fmt(v.v,2)+' m à l\'égout'+(v.hF?' · '+fmt(v.hF,2)+' m au faîtage':''):v.hF?fmt(v.hF,2)+' m au faîtage':'';if(k==='emp'||k==='pt')return fmt(v.v,0)+' %';
+    if(k==='r1')return v.v?(v.eq?'à '+fmt(v.v,1)+' m (distance imposée)':fmt(v.v,1)+' m minimum')+(v.rd?' · '+fmt(v.rd,1)+' m le long d\'une départementale':'')+(v.al?' ou à l\'alignement':''):v.al?'à l\'alignement':'';
+    if(k==='r2')return(v.v==='H/2'?'la moitié de la hauteur'+(v.min?', '+fmt(v.min,1)+' m minimum':''):v.v!=null?fmt(v.v,1)+' m minimum':'')+(v.lim?(v.v!=null?' ou ':'')+'en limite':'');return''};
+  let h=`<section class="pp-theme pp-sum"><h3>Ce que l'appli a compris<small>zone ${esc(A.code||'')}, pages ${A.pages[0]} à ${A.pages[1]}</small></h3><ul>`;
+  for(const [k,t,f] of TH){const x=A.th&&A.th[k];const v=x&&x.src==='zone'?x.val:null;const txt=vt(k,v);const cq=!v&&x&&x.src==='commun';
+    h+=`<li><b>${t} :</b> ${txt?esc(txt):cq?'<span class="hint">rien dans le chapitre de la zone : la règle est peut-être dans les dispositions communes, au début du règlement</span>':'<span class="hint">pas trouvé, à lire vous-même</span>'}${v&&v.p?` · <a href="${esc(url)}#page=${v.p}" target="_blank" rel="noopener">page ${v.p}</a>`:''}${v&&v.q?`<div class="pp-ex">${hiNums(v.q)}</div>`:''}</li>`}
+  return h+`</ul><p class="hint">Ces chiffres sont déjà reportés dans les règles de l'étape 02 et utilisés par le verdict. Vérifiez-les : une phrase peut viser un autre secteur ou une exception.</p></section>`}
 function hiNums(s){return esc(s).replace(/(\d+(?:[.,]\d+)?\s*(?:m(?:è|e)tres?|m(?![²2a-zA-Z])|%|°|degrés?|places?))/g,'<mark>$1</mark>')}
 async function readReglement(){
   const z=S.terrain.zone;const url=reglementUrl(z);if(!url)return;const L=String(z.libelle||'').trim();
   $('#pluPanel').hidden=false;$('#pluTitle').textContent=`Règles de la zone ${L}`;$('#pluSub').innerHTML=`${esc(z.doc)} · <a href="${esc(url)}" target="_blank" rel="noopener">ouvrir le PDF complet</a>`;
   const body=$('#pluBody');body.innerHTML='<p class="hint" id="ppMsg">Préparation de la lecture…</p><div class="pp-prog"><i id="ppBar"></i></div><p class="hint">Un règlement de plusieurs centaines de pages peut demander une minute la première fois. Les lectures suivantes sont immédiates.</p>';
   try{
-    const R=await reglementZone(url,L,(m,f)=>{const a=$('#ppMsg'),b=$('#ppBar');if(a)a.textContent=m;if(b)b.style.width=Math.round((f||0)*100)+'%'});
+    const prog=(m,f)=>{const a=$('#ppMsg'),b=$('#ppBar');if(a)a.textContent=m;if(b)b.style.width=Math.round((f||0)*100)+'%'};
+    let A=null;{const R0=feuZoneR();if(!R0||R0.auto)try{A=await pluAuto(prog)}catch(e){}}
+    const R=await reglementZone(url,L,prog);
     const filled=R.pages.filter(Boolean);const chars=filled.join('').replace(/\s/g,'').length;
     if(filled.length&&chars<filled.length*40){body.innerHTML=`<div class="pp-warn">Ce règlement est une image numérisée : son texte ne peut pas être lu automatiquement. <a href="${esc(url)}" target="_blank" rel="noopener">Ouvrez le PDF</a> et cherchez le chapitre de la zone ${esc(L)}.</div>`;return}
     let paras,warn='';
@@ -5134,7 +5313,7 @@ async function readReglement(){
       if(R.label!==L)warn=`<div class="pp-warn">Votre terrain est en secteur ${esc(L)}. Les extraits viennent du chapitre de la zone ${esc(R.label)} : repérez les mentions propres au secteur ${esc(L)}, elles priment sur la règle générale.</div>`}
     else{const zr=new RegExp(`(^|[^A-Za-z0-9])${reEsc(L)}(?![A-Za-z0-9])`);paras=paragraphs(R.pages,0,R.pages.length).filter(x=>zr.test(x.t));
       warn=`<div class="pp-warn">Le règlement ne contient pas de chapitre propre à la zone ${esc(L)} (il est sans doute organisé par thème). Voici les passages qui citent la zone ${esc(L)} : vérifiez qu'ils s'y appliquent bien.</div>`}
-    let html=warn;
+    let html=warn+pluSumHTML(A,url);
     for(const th of THEMES){const hits=themeHits(paras,th);const cands=themeCands(hits,th);const cur=th.field?S.regles[th.field]:null;
       html+=`<section class="pp-theme"><h3>${th.t}${th.field?`<small>valeur actuelle : ${cur==null||cur===''?'—':fmt(+cur,th.unit==='%'?0:2)+' '+th.unit}</small>`:''}</h3>
         ${hits.length?hits.map(h=>`<div class="pp-ex"><span class="pg">page ${h.p}</span>${hiNums(h.t.length>650?h.t.slice(0,650)+'…':h.t)}</div>`).join(''):'<p class="hint">Aucun passage trouvé sur ce thème dans le chapitre de la zone.</p>'}
@@ -6909,7 +7088,7 @@ function protectVerdict(){const P=S.terrain.protect;if(!P)return{lvl:'warn',t:'V
   if(!P.ok)return{lvl:'warn',t:'Protections non vérifiées',s:'Le Géoportail de l\'urbanisme ne répond pas. Vérifiez le PLU et les servitudes en mairie.',need:null};
   const r=[];if(P.ebc.length)r.push('espace boisé classé');if(P.pays.length)r.push('élément de paysage ou de patrimoine protégé par le PLU');if(P.sup.length)r.push(P.sup.join(', ').toLowerCase());
   return r.length?{lvl:'bad',t:'Déclaration préalable nécessaire',s:`Le terrain est concerné par : ${r.join(' ; ')}. Abattre un arbre sans autorisation y est sanctionné.`,need:true}
-    :{lvl:'ok',t:'En principe, aucune formalité d\'urbanisme',s:'Aucun espace boisé classé, élément protégé ni secteur patrimonial ne touche le terrain d\'après le Géoportail de l\'urbanisme. Vérifiez quand même le règlement du lotissement et les règles de voisinage (distances, élagage).',need:false}}
+    :{lvl:'ok',t:'En principe, aucune formalité d\'urbanisme',s:'Aucun espace boisé classé, élément protégé ni secteur patrimonial ne touche le terrain d\'après le Géoportail de l\'urbanisme. Vérifiez quand même le règlement du lotissement et les règles de voisinage (distances, élagage). Pour arracher une haie champêtre (bord de champ, de chemin), un régime spécial existe depuis la loi du 24 mars 2025 : déclaration unique à la préfecture et replantation demandée. Une haie de jardin ordinaire n\'est en général pas concernée : en cas de doute, demandez à la mairie.',need:false}}
 /* plan des arbres (DP2) */
 function arbMasse(k){let o="";arbList().forEach((t,i)=>{if(!t.p)return;const q=toLocal(...t.p);const r=Math.max(1.2,(+t.h||8)*0.22);
     o+=`<circle cx="${q[0].toFixed(3)}" cy="${(-q[1]).toFixed(3)}" r="${r.toFixed(2)}" fill="rgba(95,140,70,.25)" stroke="#2f5222" stroke-width="${0.15*k}"/>`+lineS([q[0]-r*0.7,q[1]-r*0.7],[q[0]+r*0.7,q[1]+r*0.7],`stroke="#AE3328" stroke-width="${0.45*k}"`)+lineS([q[0]-r*0.7,q[1]+r*0.7],[q[0]+r*0.7,q[1]-r*0.7],`stroke="#AE3328" stroke-width="${0.45*k}"`);
@@ -7243,9 +7422,10 @@ function findFreeSpot(){const p=S.projet,R=S.regles,{rings,E}=boundary();if(!rin
   const sideOk=B=>lE.every(e=>!limBad(dmin(B,[e]),R));const gapMin=Math.max(3,zoneGap());
   let best=null;const tryAt=(x,y,rot,bonus)=>{p.x=x;p.y=y;p.rot=rot;const B=bldPoly();
     if(!B.every(c=>inParcel(c,rings)))return null;const de=dEx(B);if(de<=0)return null;const ddv=vE.length?dmin(B,vE):dv;const sOk=sideOk(B);
-    const lvl=(ddv>=dv-0.05?2:0)+(sOk?1:0);const sc=lvl*1000-(de>=0.1&&de<gapMin?600:0)-(vE.length?Math.abs(ddv-Math.max(dv,5)):0)*2+Math.min(de,6)*3+(rot===X0.rot?4:0)+bonus;
+    const lvl=(ddv>=dv-0.05?2:0)+(sOk?1:0);const sc=lvl*1000-(R.reculVoieEq&&vE.length&&ddv>dv+0.3?300:0)-(de>=0.1&&de<gapMin?600:0)-(vE.length?Math.abs(ddv-Math.max(dv,5)):0)*2+Math.min(de,6)*3+(rot===X0.rot?4:0)+bonus;
     if(!best||sc>best.sc)best={sc,x,y,rot};return{B,sOk,de,v:exV}};
   for(const rot of[X0.rot,X0.rot+90])for(let x=x0;x<=x1;x+=step)for(let y=y0;y<=y1;y+=step){const r=tryAt(x,y,rot,0);
+    if(r&&R.reculVoieEq)for(const e of vE){const d=dmin(r.B,[e]);if(d>dv+0.1&&e.n){const k=d-dv-0.02;const r2=tryAt(x+e.n[0]*k,y+e.n[1]*k,rot,-1);if(r2&&!r2.sOk&&R.limiteOk)for(const f of lE){const d2=dmin(r2.B,[f]);if(d2>=0.05&&d2<dl&&f.n){const k2=d2-0.02;tryAt(x+e.n[0]*k+f.n[0]*k2,y+e.n[1]*k+f.n[1]*k2,rot,-2)}}}}
     if(r&&!r.sOk&&R.limiteOk)for(const e of lE){const d=dmin(r.B,[e]);if(d>=0.05&&d<dl&&e.n){const k=d-0.02;tryAt(x+e.n[0]*k,y+e.n[1]*k,rot,-1)}}
     /* trop près d'un bâtiment existant : essayer de l'accoler (la règle d'écart ne vise que les constructions séparées) */
     if(r&&r.v&&r.de>=0.1&&r.de<gapMin){const L=Math.hypot(...r.v)||1,k=(r.de-0.03)/L;const r2=tryAt(x+r.v[0]*k,y+r.v[1]*k,rot,-60);
@@ -7259,19 +7439,21 @@ function autoImplant(){const R=S.regles;if(isPergMode()){pergModeInit();return}i
   const {rings}=boundary();const ok=()=>bldPoly().every(c=>inParcel(c,rings));
   if(!ok()){for(const d of[dv+2,dv+4,dv+6,3])if((placeFront(d),ok()))break}
   if(!ok())centerBuilding();if(!ok()||implantOverlap())findFreeSpot();
-  const nb=()=>{try{const ne=nearestExisting();return implIssues().length*10+(ne&&ne.d>=0.1&&ne.d<3?1:0)}catch(e){return 0}};const n0=nb();
+  const nb=()=>{try{const ne=nearestExisting();const R=S.regles,D=distances();return implIssues().length*10+(ne&&ne.d>=0.1&&ne.d<3?1:0)+(R.reculVoieEq&&D.dv!=null&&D.dv>(+R.reculVoie||0)+0.3?1:0)}catch(e){return 0}};const n0=nb();
   if(n0){const P=S.projet,X={x:P.x,y:P.y,rot:P.rot};if(!findFreeSpot()||nb()>=n0)Object.assign(P,X)}
   fitAnnexH();S.projet.parkX=null;S.projet.parkY=null}
 function wzDefaults(){const w=wzState();if(w.kind==='arbre')return;if(w.kind==='division'){if(mode()!=='dp-division')setMode('dp-division');const D=divS();if(!D.user&&!D.autoDone){D.autoDone=true;divAuto()}return}if(w.kind==='pergola'||w.kind==='carport'||w.kind==='veranda'){const p0=pergItem();if(p0&&pgTy(p0)!==w.kind){p0.ty=w.kind;p0.toit=Object.keys(PG_TOITS[w.kind])[0]}if(mode()!=='dp-pergola')setMode('dp-pergola');else pergModeInit();return}if(w.kind==='piscine'){if(mode()!=='dp-piscine')setMode('dp-piscine');if(!poolItem())amList().push(newPool());poolSync();const a=poolItem();const c=defaultPoolPos(a);S.projet.x=c[0];S.projet.y=c[1];S.projet.rot=a.rot||0;return}if(w.kind==='portail'){if(!S.clo.some(c=>c.kind==='portail'))addClo('portail',true);return}
   sizeFromSurface();wzApplyStyle();if(!(S.onsite&&S.onsite.placed))autoImplant();autoOuvertures();autoForm()}
 /* lecture automatique du règlement pour proposer les règles */
-async function wzReadPLU(){const z=S.terrain.zone;const url=reglementUrl(z);if(!url||WZ.pluBusy)return;WZ.pluBusy=true;WZ.plu={busy:true,msg:'Lecture du règlement du PLU…'};wzRender();
-  try{const L=String(z.libelle||'').trim();const R=await reglementZone(url,L,m=>{WZ.plu={busy:true,msg:m};const el=$('#wzPluMsg');if(el)el.textContent=m});
-    if(!R.range){WZ.plu={busy:false,none:true};return}
-    const paras=paragraphs(R.pages,R.range[0],R.range[1]);const found={};
-    for(const th of THEMES){if(!th.field)continue;const c=themeCands(themeHits(paras,th),th);if(c.length)found[th.field]=c[0]}
-    WZ.plu={busy:false,found,label:R.label,pages:[R.range[0]+1,R.range[1]]}}
-  catch(e){WZ.plu={busy:false,err:e.message}}finally{WZ.pluBusy=false;if(wzKey()==='implant')wzRender()}}
+async function wzReadPLU(){const z=S.terrain.zone;const url=reglementUrl(z);if(!url||WZ.pluBusy)return;
+  {const R0=feuZoneR();if(R0&&!R0.auto){WZ.plu={busy:false,gp:R0};return}}
+  WZ.pluBusy=true;WZ.plu={busy:true,msg:'Lecture du règlement du PLU…'};wzRender();
+  try{const A=await pluAuto(m=>{WZ.plu={busy:true,msg:m};const el=$('#wzPluMsg');if(el)el.textContent=m});
+    if(!A||!A.pages){WZ.plu={busy:false,none:true,scan:A&&A.scan,illisible:A&&A.illisible};return}
+    const G=gpRegles();const found={};if(G&&G.auto)for(const k of ['reculVoie','reculLim','hMax','ces'])if(G.v[k]!=null)found[k]=G.v[k];
+    if(G&&G.auto){found.reculVoieEq=G.v.reculVoieEq;found.limiteOk=G.v.limiteOk;found.hRef=G.v.hRef}
+    WZ.plu={busy:false,found,label:A.code,pages:A.pages,auto:A};if(gpAutoRegles()){save();if(!(S.onsite&&S.onsite.placed))try{autoImplant()}catch(e){}}}
+  catch(e){WZ.plu={busy:false,err:e.message}}finally{WZ.pluBusy=false;if(wzKey()==='implant')wzRender();try{renderAll()}catch(e){}}}
 function wzVoieReady(){const w=S.wz;if(!w||!w.done||S.demo||(S.onsite&&S.onsite.placed)||w.kind==='portail')return;autoImplant();if(!w.ouvEdited)autoOuvertures();autoForm();if(!$('#wiz').hidden)wzRender()}
 function wzTime(){if(!WZ.t0)return'';const s=Math.round((Date.now()-WZ.t0)/1000);return`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')}`}
 function wzPreview3d(){const yaw=215*D2R;const R=renderBuilding([Math.cos(yaw),Math.sin(yaw)],24,{mode:'render',sw:0.045,ground:true});const bb=R.bb;
@@ -7322,9 +7504,10 @@ function wzRender(){const el=$('#wiz');if(!el||el.hidden)return;deFang(S);const 
     let pluBox='';if(!port){if(!reglementUrl(T.zone))pluBox=`<div class="wz-card">Aucun règlement en ligne pour cette zone : saisissez les règles de votre PLU (demandez-les en mairie si besoin).</div>`;
     else if(!pl)pluBox=`<div class="wz-card">Zone ${esc(T.zone.libelle)} du ${esc(T.zone.doc)}. <button class="btn sm primary" type="button" id="wzPluGo">Lire le règlement automatiquement</button></div>`;
     else if(pl.busy)pluBox=`<div class="wz-card"><b id="wzPluMsg">${esc(pl.msg||'Lecture…')}</b>Un règlement de plusieurs centaines de pages peut demander une minute. Vous pouvez continuer en attendant.</div>`;
-    else if(pl.err||pl.none)pluBox=`<div class="wz-card">Lecture automatique impossible${pl.err?' ('+esc(pl.err)+')':''}. <a href="${esc(reglementUrl(T.zone))}" target="_blank" rel="noopener">Ouvrir le règlement</a> et saisissez les valeurs.</div>`;
-    else{const fd=pl.found||{};const lbl={reculVoie:'Recul / voie',reculLim:'Recul / limites',hMax:'Hauteur max.',ces:'Emprise au sol'};const ks=Object.keys(fd);
-      pluBox=`<div class="wz-card ok"><b>Règlement lu : zone ${esc(pl.label)}, pages ${pl.pages[0]} à ${pl.pages[1]}</b>${ks.length?`Valeurs trouvées : ${ks.map(x=>`${lbl[x]} ${fmt(fd[x],x==='ces'?0:1)}${x==='ces'?' %':' m'}`).join(' · ')}<div class="btns" style="margin-top:6px"><button class="btn sm primary" type="button" id="wzPluApply">Utiliser ces valeurs</button></div><span class="hint">À vérifier : la lecture automatique peut se tromper.</span>`:'Aucune valeur chiffrée trouvée : saisissez les règles.'}</div>`}}
+    else if(pl.gp)pluBox=`<div class="wz-card ok"><b>✓ Règles de la zone ${esc(pl.gp.zk)} connues de l'appli</b>PLUi du Grand Périgueux, version du ${GP_VER_TXT}, secteur ${pl.gp.sec}. Les chiffres ci-dessous en viennent. <a href="${esc(gpSrc(pl.gp.sec,pl.gp.zk))}" target="_blank" rel="noopener">Voir la page du règlement</a></div>`;
+    else if(pl.err||pl.none)pluBox=`<div class="wz-card">${pl.scan?'Ce règlement est une image numérisée : l\'appli ne peut pas le lire.':pl.illisible?'Le texte de ce règlement est codé d\'une façon que l\'appli ne sait pas lire.':pl.none?`Chapitre de la zone ${esc(T.zone.libelle)} introuvable dans le règlement.`:'Lecture automatique impossible'+(pl.err?' ('+esc(pl.err)+')':'')+'.'} <a href="${esc(reglementUrl(T.zone))}" target="_blank" rel="noopener">Ouvrir le règlement</a> et saisissez les valeurs.</div>`;
+    else{const fd={};for(const k of ['reculVoie','reculLim','hMax','ces'])if(pl.found&&pl.found[k]!=null)fd[k]=pl.found[k];const lbl={reculVoie:'Recul / voie',reculLim:'Recul / limites',hMax:'Hauteur max.',ces:'Emprise au sol'};const ks=Object.keys(fd);
+      pluBox=`<div class="wz-card ok"><b>Règlement lu : zone ${esc(pl.label)}, pages ${pl.pages[0]} à ${pl.pages[1]}</b>${ks.length?`Valeurs trouvées : ${ks.map(x=>`${lbl[x]} ${fmt(fd[x],x==='ces'?0:1)}${x==='ces'?' %':' m'}`).join(' · ')}<div class="btns" style="margin-top:6px"><button class="btn sm primary" type="button" id="wzPluApply">Utiliser ces valeurs</button></div><span class="hint">À vérifier : la lecture automatique peut se tromper. « Lire le règlement » (mode complet, étape 1) montre chaque phrase et sa page.</span>`:'Aucune valeur chiffrée trouvée : saisissez les règles.'}</div>`}}
     const placed=S.onsite&&S.onsite.placed;
     const shot=S.onsite&&S.onsite.shot&&(S.photos.p7===S.onsite.shot.img||(S.photos.insFromShot&&S.photos.insImg));const what=port?'du portail':'de la maison';
     const cam=`<div class="wz-place"><b>${port?'Placer le portail':'Pas au bon endroit ? Déplacez '+({extension:'l\'extension',abri:'l\'abri',garage:'le garage',piscine:'la piscine',pergola:'la pergola',carport:'le carport',veranda:'la véranda'}[wzKind()]||'la maison')}</b>
