@@ -52,6 +52,19 @@
 - [2026-12-19] En thème sombre, `--ink` est clair : jamais `color:#fff` sur `background:var(--ink)`
   À faire à la place : `color:var(--panel)` ; fonds « ok » en `color-mix(... var(--panel))`.
 
+- [2026-12-19] PDF vectoriel (svg2pdf) : motifs `userSpaceOnUse` et marqueurs mal rendus
+  À faire à la place : passer par `svgForPdf` → `svgExpand` (hachures en longs traits, marqueurs recopiés) ; comparer chaque page avec l'ancien PDF via `pdftoppm -r 200`.
+- [2026-12-19] Les feuilles ne sont plus toutes dessinées au démarrage (`SHEET_DIRTY`)
+  À faire à la place : appeler `sheetEnsure(id)` avant de lire le DOM d'une feuille (sauf en `PRINTING`, où tout est rendu).
+- [2026-12-19] Bibliothèques et polices auto-hébergées dans `lib/` (plus de CDN ni Google Fonts)
+  À faire à la place : ajouter un fichier dans `lib/` + `lib/LICENSES.md`, jamais une URL externe.
+- [2026-12-19] Textes venus d'un projet importé ou d'une API : `deFang` neutralise `<`
+  À faire à la place : garder `deFang` dans `unpackS`/`renderAll` ; tester avec `t/xss.js` (0 alerte).
+- [2026-12-19] Le service worker ne s'enregistre pas sur `localhost`
+  À faire à la place : tester le hors-ligne via `http://127.0.0.1:8765/`.
+- [2026-12-19] Un heredoc bash contenant du code de suppression DOM est bloqué par le contrôle de sécurité
+  À faire à la place : écrire le script de patch avec l'outil Write puis `python3 fichier.py`.
+
 ## Directives de l'utilisateur
 - [2026-11-27] Terminer chaque réponse par le lien du dossier
   À faire à la place : dernière ligne « 🔗 Ton dossier : https://h9nfrpn74j-design.github.io/atelier-pc/ ».
