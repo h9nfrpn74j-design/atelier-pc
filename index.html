@@ -6209,9 +6209,41 @@ function fgAuto(A,sh){const W=A.W,H=A.H;const hull=shotSilhouette(sh);if(!hull)r
   let cols=0;for(let x=xa;x<=xb;x++){if(hs[x]<3)continue;cols++;const yb=Math.min(H-1,Math.round(bot[x])+4);const yt=Math.round(bot[x]-Math.min(hs[x],hgt[x]+2));for(let y=Math.max(0,yt);y<=yb;y++){const i=y*W+x;if(y>bot[x]-2||veg(i)||A.T[i]>2)m[i]=1}}
   const share=cols/(xb-xa+1);if(share<0.04)return{m:null,why:'Aucun premier plan détecté devant la construction.'};
   return{m:fgClose(A,m,2),share}}
+/* objets devant le projet : personnes, véhicules, animaux, mobilier (modèle de reconnaissance exécuté sur l'appareil, chargé à la demande) */
+const FGSEG={};const FG_V='1.5.0',FG_CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${FG_V}`,FG_MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite';
+const FG_CLS={2:'vélo',6:'bus',7:'voiture',8:'chat',9:'chaise',10:'vache',11:'table',12:'chien',13:'cheval',14:'moto',15:'personne',16:'plante en pot',17:'mouton'};
+function fgSegmenter(){if(FGSEG.p)return FGSEG.p;FGSEG.p=(async()=>{const mod=await import(FG_CDN+'/vision_bundle.mjs');const fs=await mod.FilesetResolver.forVisionTasks(FG_CDN+'/wasm');
+    return mod.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:FG_MODEL,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false})})();
+  FGSEG.p.catch(()=>{FGSEG.p=null});return FGSEG.p}
+/* haut et bas de la silhouette du projet, colonne par colonne (pixels de l'analyse) */
+function silCols(A,sh){const W=A.W,H=A.H;const hull=shotSilhouette(sh);if(!hull)return null;const hp=hull.map(q=>[q[0]*A.k,q[1]*A.k]);const xs=hp.map(q=>q[0]);const xa=Math.max(0,Math.floor(Math.min(...xs))),xb=Math.min(W-1,Math.ceil(Math.max(...xs)));if(xb-xa<4)return null;
+  const top=new Float32Array(W).fill(1e9),bot=new Float32Array(W).fill(-1e9);for(let i=0;i<hp.length;i++){const P=hp[i],Q=hp[(i+1)%hp.length];const a=Math.min(P[0],Q[0]),b=Math.max(P[0],Q[0]);
+    for(let x=Math.max(xa,Math.ceil(a));x<=Math.min(xb,Math.floor(b));x++){const t=b-a<1e-6?0:(x-P[0])/(Q[0]-P[0]);const y=P[1]+(Q[1]-P[1])*t;top[x]=Math.min(top[x],y);bot[x]=Math.max(bot[x],y)}}
+  return{top,bot,xa,xb}}
+async function fgObjects(A,sh,ms=45000){const sc=silCols(A,sh);if(!sc)return null;const {top,bot,xa,xb}=sc;const W=A.W,H=A.H;
+  let yt=H;for(let x=xa;x<=xb;x++)if(bot[x]>=0)yt=Math.min(yt,top[x]);const pad=Math.round((xb-xa)*0.3);
+  const cx0=Math.max(0,xa-pad),cx1=Math.min(W,xb+pad+1),cy0=Math.max(0,Math.floor(yt-(xb-xa)*0.15)),cy1=H;const cw=cx1-cx0,ch=cy1-cy0;if(cw<8||ch<8)return null;
+  const seg=await Promise.race([fgSegmenter(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('délai')),ms))]);
+  const im=await loadImg(sh.img);const f=Math.min(3,640/Math.max(cw,ch));const tw=Math.max(8,Math.round(cw*f)),th=Math.max(8,Math.round(ch*f));const c=document.createElement('canvas');c.width=tw;c.height=th;
+  c.getContext('2d').drawImage(im,cx0/A.k,cy0/A.k,cw/A.k,ch/A.k,0,0,tw,th);
+  const res=seg.segment(c);const cm=res.categoryMask;const mw=cm.width,mh=cm.height;const arr=cm.getAsUint8Array().slice();cm.close();if(res.close)res.close();
+  const cls=new Uint8Array(W*H);for(let y=cy0;y<cy1;y++)for(let x=cx0;x<cx1;x++){const u=Math.min(mw-1,Math.floor((x-cx0)*mw/cw)),v=Math.min(mh-1,Math.floor((y-cy0)*mh/ch));const k=arr[v*mw+u];if(FG_CLS[k])cls[y*W+x]=k}
+  /* objets séparés ; on garde ceux qui croisent le projet ET dont le pied est plus près que le pied du projet */
+  const lab=new Int32Array(W*H);const m=new Uint8Array(W*H);const names={};let n=0,id=0;
+  for(let i0=0;i0<W*H;i0++){if(!cls[i0]||lab[i0])continue;id++;const st=[i0];lab[i0]=id;const px=[];let foot=0,over=0;const hist={};
+    while(st.length){const i=st.pop();px.push(i);const x=i%W,y=(i/W)|0;foot=Math.max(foot,y);hist[cls[i]]=(hist[cls[i]]||0)+1;if(x>=xa&&x<=xb&&bot[x]>=0&&y>=top[x]&&y<=bot[x])over++;
+      for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&cls[j]&&!lab[j]){lab[j]=id;st.push(j)}}
+    if(px.length<30||over<Math.max(12,px.length*0.02))continue;
+    const bs=[];for(const i of px){const x=i%W;if(x>=xa&&x<=xb&&bot[x]>=0)bs.push(bot[x])}bs.sort((a,b)=>a-b);const base=bs.length?bs[bs.length>>1]:-1;
+    if(!(foot>=H-2||foot>=base-0.015*H))continue;
+    for(const i of px)m[i]=1;n++;const kk=+Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];names[FG_CLS[kk]]=(names[FG_CLS[kk]]||0)+1}
+  return{m:n?fgClose(A,m,1):m,n,names}}
+function fgNames(o){return Object.entries(o.names||{}).map(([k,v])=>v>1?`${v} ${k}s`:`1 ${k}`).join(', ')}
 /* actions de l'interface */
-async function plFgAuto(){const sh=PL.sh;if(!sh)return;toast('Analyse de la photo…',1500);try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);if(!r.m){toast(r.why,5000);return}
-    const prev=await fgFromURL(A,sh.fg);for(let i=0;i<prev.length;i++)if(prev[i])r.m[i]=1;PL.hist.push({t:'fg',prev:sh.fg||null});sh.fg=fgToURL(A,r.m);PL.tool='wand';plRender();toast(`Premier plan détecté sur ${Math.round(r.share*100)} % de la largeur. Vérifiez : 🪄 pour ajouter un objet, Gomme pour corriger.`,7000)}catch(e){toast('Détourage impossible : '+e.message)}}
+async function plFgAuto(){const sh=PL.sh;if(!sh)return;toast(FGSEG.p?'Analyse de la photo…':'Analyse de la photo… (la première fois, téléchargement de l\'outil de reconnaissance, environ 17 Mo)',4000);try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);let o=null;try{o=await fgObjects(A,sh)}catch(e){}
+    if(!r.m&&!(o&&o.n)){toast(o?r.why:r.why+' (reconnaissance des personnes et véhicules indisponible hors connexion)',5000);return}const m=r.m||new Uint8Array(A.W*A.H);if(o&&o.n)for(let i=0;i<m.length;i++)if(o.m[i])m[i]=1;
+    const prev=await fgFromURL(A,sh.fg);for(let i=0;i<prev.length;i++)if(prev[i])m[i]=1;PL.hist.push({t:'fg',prev:sh.fg||null});sh.fg=fgToURL(A,m);PL.tool='wand';plRender();
+    toast(`Premier plan détecté${r.m?' : végétation':''}${o&&o.n?(r.m?', ':' : ')+fgNames(o):''}. Vérifiez : 🪄 pour ajouter un objet, Gomme pour corriger.`,7000)}catch(e){toast('Détourage impossible : '+e.message)}}
 async function plFgWand(px,py){const sh=PL.sh;try{const A=await fgAnalyse(sh);const r=fgWand(A,px,py,+($('#plWTol')&&$('#plWTol').value)||34);if(!r){toast('Zone trop grande : touchez l\'objet lui-même, ou réduisez la tolérance.',5000);return}
     const prev=await fgFromURL(A,sh.fg);for(let i=0;i<prev.length;i++)if(prev[i])r[i]=1;PL.hist.push({t:'fg',prev:sh.fg||null});sh.fg=fgToURL(A,r);plRender()}catch(e){toast('Baguette impossible : '+e.message)}}
 function plUndo(){const sh=PL.sh;if(!sh)return;const h=PL.hist.pop();if(!h){if(sh.mask&&sh.mask.length){sh.mask.pop();plRender()}return}if(h.t==='fg')sh.fg=h.prev;else if(h.t==='stroke'&&sh.mask)sh.mask.pop();else if(h.t==='del'&&sh.del)sh.del.pop();plRender()}
@@ -6282,7 +6314,7 @@ function r3Grass(L,phCtx,sh){try{const W=L.width,H=L.height;if(W!==sh.w||H!==sh.
 async function shotComposite(sh){const im=await loadImg(sh.img);const cv=document.createElement('canvas');cv.width=sh.w;cv.height=sh.h;const g=cv.getContext('2d');g.drawImage(im,0,0,sh.w,sh.h);
   let B=[];try{B=shotBase(sh)}catch(e){}
   // premier plan détecté automatiquement une fois (haies, buissons devant le projet), modifiable ensuite dans les outils
-  if(S.photos.insFgAuto!==false&&!sh.fgAutoDone&&!sh.fg&&!(sh.mask&&sh.mask.length)){sh.fgAutoDone=true;try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);if(r.m)sh.fg=fgToURL(A,r.m)}catch(e){}}
+  if(S.photos.insFgAuto!==false&&!sh.fgAutoDone&&!sh.fg&&!(sh.mask&&sh.mask.length)){sh.fgAutoDone=true;try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);let m=r.m;try{const o=await fgObjects(A,sh,25000);if(o&&o.n){m=m||new Uint8Array(A.W*A.H);for(let i=0;i<m.length;i++)if(o.m[i])m[i]=1;sh.fgFound=fgNames(o);toast(`Devant le projet : ${sh.fgFound}. Ils restent au premier plan (à corriger si besoin : « Plus d'outils », « Premier plan… »).`,7000)}}catch(e){}if(m)sh.fg=fgToURL(A,m)}catch(e){}}
   const svgL=async o=>{const x=shotOverlay(sh,o);if(!x)return;const im2=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${sh.w}" height="${sh.h}" viewBox="0 0 ${sh.w} ${sh.h}">${x}</svg>`));
     if(o.layer!=='back'){g.drawImage(im2,0,0);return}
     try{const W=sh.w,H=sh.h;const ov=document.createElement('canvas');ov.width=W;ov.height=H;const ox=ov.getContext('2d',{willReadFrequently:true});ox.drawImage(im2,0,0);
