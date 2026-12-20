@@ -144,3 +144,13 @@
 - Effacer / « Premier plan auto » posent `fgObjDone` → on ne refusionne pas par-dessus la main de l'utilisateur.
 - Pluriels (bus, plantes en pot). Inputs couleur : plus de value "" (avertissements console).
 - Test : t/render2.js (1er rendu sans attente, 2e avec objets).
+
+## v42 — tour de France (13 lieux : Paris, Villeurbanne, Marseille, Roubaix, Mérignac, La Faute, Strasbourg, Chamonix, Ajaccio, Rennes, Creuse RNU, La Réunion, Bassillac)
+- Test : scratchpad t/france.js (géoloc simulée, parcours maison complet) ; t/pludiag3.js (lecture PLU seule, attendre le chargement de la zone sinon A=null = faux négatif du test).
+- Géorisques renvoie souvent une réponse vide (curl exit 52) → 4 essais (0/1,2/2,5/5 s) + nouvel essai au démarrage si `risques.ok===false`.
+- GPU : `nomfic` peut contenir `#page=73` → retirer l'ancre (sinon 404). HEAD sans content-length → lire quand même.
+- Règlement « page de renvoi » (Lille MEL, Rennes : 1 page avec lien) → `A.renvoi` + lien, message dédié.
+- Commune sans document : apicarto `gpu/municipality?insee=` → `is_rnu` ⇒ zone.rnu, message RNU (constructibilité limitée).
+- Contrôles : add() dédoublonne (même niveau + titre) ; servitudes groupées par code ; infos « régime forestier - parcelle » regroupées.
+- Extracteur PLU : « m² » n'est pas une longueur ; `m\b` matche le m de « mètres » (è non \w) → tester `[èe]tres?` après ; ignorer longueur/largeur/profondeur/emprise de voie, prospect L≥H, reculs « au maximum », phrases « Toutefois… », équipements publics/transfo, phrase commençant par un autre secteur (UB1 ≠ UB2). Chapitre > 150 pages → chiffres non utilisés (Bordeaux 6 762 p.).
+- Pas de place libre (terrains déjà bâtis) : explication + toast après « Corriger pour moi ».
