@@ -138,3 +138,9 @@
 - Fusion avec la végétation (`fgAuto`) au premier rendu (`sh.fgAutoDone`) + toast ; bouton « Premier plan auto » (`plFgAuto`) idem.
 - Hors ligne : seulement la végétation. Poteaux/clôtures/bancs non reconnus → 🪄 / gomme.
 - Tests : person.jpg (1 personne devant OK), park (rien, OK), sam2_cars (1 voiture OK).
+
+## v41 — premier plan non bloquant
+- Le rendu n'attend plus le téléchargement de l'outil (avant : jusqu'à 25 s). Végétation tout de suite ; outil chargé en fond (pas si hors ligne / économie de données), puis `composedFor=null` + `onsiteRefresh` refont l'insertion avec les objets (`sh.fgObjDone`).
+- Effacer / « Premier plan auto » posent `fgObjDone` → on ne refusionne pas par-dessus la main de l'utilisateur.
+- Pluriels (bus, plantes en pot). Inputs couleur : plus de value "" (avertissements console).
+- Test : t/render2.js (1er rendu sans attente, 2e avec objets).

@@ -4975,10 +4975,10 @@ function save(){saveLocal()}
 function status(sel,cls,msg){const el=$(sel);el.className='status '+cls;el.textContent=msg}
 
 /* ================= Interactions ================= */
-function fillInputs(){aileEnsure();if(S.projet&&S.projet.gouttieres==null)S.projet.gouttieres=true;if(S.projet&&!S.projet.charpenteCouleur)S.projet.charpenteCouleur=S.projet.charpente==='metal'?'#474A51':'#8A6A4A';if(S.projet&&!S.projet.voletsCouleur)S.projet.voletsCouleur=S.projet.menuisCouleur||'#3a3f44';$$('[data-b]').forEach(el=>{const v=getPath(S,el.dataset.b);if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=el.value===v;else el.value=v??''});$('#modeNb').checked=!!S.ui.modeNb;$('#modeVoie').checked=!!S.ui.modeVoie;aileUI()}
+function fillInputs(){aileEnsure();if(S.projet&&S.projet.gouttieres==null)S.projet.gouttieres=true;if(S.projet&&!S.projet.charpenteCouleur)S.projet.charpenteCouleur=S.projet.charpente==='metal'?'#474A51':'#8A6A4A';if(S.projet&&!S.projet.voletsCouleur)S.projet.voletsCouleur=S.projet.menuisCouleur||'#3a3f44';$$('[data-b]').forEach(el=>{const v=getPath(S,el.dataset.b);if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=el.value===v;else if(el.type==='color'){if(v)el.value=v}else el.value=v??''});$('#modeNb').checked=!!S.ui.modeNb;$('#modeVoie').checked=!!S.ui.modeVoie;aileUI()}
 document.addEventListener('input',e=>{const el=e.target.closest('[data-b]');if(!el)return;let v;
   if(el.type==='checkbox')v=el.checked;else if(el.type==='radio'){if(!el.checked)return;v=el.value}else if(el.type==='number'||el.type==='range')v=el.value===''?null:parseFloat(el.value);else v=el.value;
-  setPath(S,el.dataset.b,v);$$(`[data-b="${el.dataset.b}"]`).forEach(x=>{if(x!==el&&x.type!=='checkbox'&&x.type!=='radio')x.value=v??''});
+  setPath(S,el.dataset.b,v);$$(`[data-b="${el.dataset.b}"]`).forEach(x=>{if(x!==el&&x.type!=='checkbox'&&x.type!=='radio'&&!(x.type==='color'&&!v))x.value=v??''});
   if(el.dataset.b==='projet.couv'&&COUV[v]){S.projet.couvCouleur=COUV[v];fillInputs()}
   if(el.id==='desc'){save();return}
   if(/^projet\.aile/.test(el.dataset.b)){if(/\.niv$/.test(el.dataset.b))setPath(S,el.dataset.b,+v);aileUI()}
@@ -6214,7 +6214,7 @@ const FGSEG={};const FG_V='1.5.0',FG_CDN=`https://cdn.jsdelivr.net/npm/@mediapip
 const FG_CLS={2:'vélo',6:'bus',7:'voiture',8:'chat',9:'chaise',10:'vache',11:'table',12:'chien',13:'cheval',14:'moto',15:'personne',16:'plante en pot',17:'mouton'};
 function fgSegmenter(){if(FGSEG.p)return FGSEG.p;FGSEG.p=(async()=>{const mod=await import(FG_CDN+'/vision_bundle.mjs');const fs=await mod.FilesetResolver.forVisionTasks(FG_CDN+'/wasm');
     return mod.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:FG_MODEL,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false})})();
-  FGSEG.p.catch(()=>{FGSEG.p=null});return FGSEG.p}
+  FGSEG.p.then(()=>{FGSEG.ready=true},()=>{FGSEG.p=null});return FGSEG.p}
 /* haut et bas de la silhouette du projet, colonne par colonne (pixels de l'analyse) */
 function silCols(A,sh){const W=A.W,H=A.H;const hull=shotSilhouette(sh);if(!hull)return null;const hp=hull.map(q=>[q[0]*A.k,q[1]*A.k]);const xs=hp.map(q=>q[0]);const xa=Math.max(0,Math.floor(Math.min(...xs))),xb=Math.min(W-1,Math.ceil(Math.max(...xs)));if(xb-xa<4)return null;
   const top=new Float32Array(W).fill(1e9),bot=new Float32Array(W).fill(-1e9);for(let i=0;i<hp.length;i++){const P=hp[i],Q=hp[(i+1)%hp.length];const a=Math.min(P[0],Q[0]),b=Math.max(P[0],Q[0]);
@@ -6238,9 +6238,10 @@ async function fgObjects(A,sh,ms=45000){const sc=silCols(A,sh);if(!sc)return nul
     if(!(foot>=H-2||foot>=base-0.015*H))continue;
     for(const i of px)m[i]=1;n++;const kk=+Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];names[FG_CLS[kk]]=(names[FG_CLS[kk]]||0)+1}
   return{m:n?fgClose(A,m,1):m,n,names}}
-function fgNames(o){return Object.entries(o.names||{}).map(([k,v])=>v>1?`${v} ${k}s`:`1 ${k}`).join(', ')}
+const FG_PL={bus:'bus','plante en pot':'plantes en pot'};
+function fgNames(o){return Object.entries(o.names||{}).map(([k,v])=>v>1?`${v} ${FG_PL[k]||k+'s'}`:`1 ${k}`).join(', ')}
 /* actions de l'interface */
-async function plFgAuto(){const sh=PL.sh;if(!sh)return;toast(FGSEG.p?'Analyse de la photo…':'Analyse de la photo… (la première fois, téléchargement de l\'outil de reconnaissance, environ 17 Mo)',4000);try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);let o=null;try{o=await fgObjects(A,sh)}catch(e){}
+async function plFgAuto(){const sh=PL.sh;if(!sh)return;toast(FGSEG.p?'Analyse de la photo…':'Analyse de la photo… (la première fois, téléchargement de l\'outil de reconnaissance, environ 17 Mo)',4000);try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);let o=null;try{o=await fgObjects(A,sh);sh.fgObjDone=true}catch(e){}
     if(!r.m&&!(o&&o.n)){toast(o?r.why:r.why+' (reconnaissance des personnes et véhicules indisponible hors connexion)',5000);return}const m=r.m||new Uint8Array(A.W*A.H);if(o&&o.n)for(let i=0;i<m.length;i++)if(o.m[i])m[i]=1;
     const prev=await fgFromURL(A,sh.fg);for(let i=0;i<prev.length;i++)if(prev[i])m[i]=1;PL.hist.push({t:'fg',prev:sh.fg||null});sh.fg=fgToURL(A,m);PL.tool='wand';plRender();
     toast(`Premier plan détecté${r.m?' : végétation':''}${o&&o.n?(r.m?', ':' : ')+fgNames(o):''}. Vérifiez : 🪄 pour ajouter un objet, Gomme pour corriger.`,7000)}catch(e){toast('Détourage impossible : '+e.message)}}
@@ -6314,7 +6315,9 @@ function r3Grass(L,phCtx,sh){try{const W=L.width,H=L.height;if(W!==sh.w||H!==sh.
 async function shotComposite(sh){const im=await loadImg(sh.img);const cv=document.createElement('canvas');cv.width=sh.w;cv.height=sh.h;const g=cv.getContext('2d');g.drawImage(im,0,0,sh.w,sh.h);
   let B=[];try{B=shotBase(sh)}catch(e){}
   // premier plan détecté automatiquement une fois (haies, buissons devant le projet), modifiable ensuite dans les outils
-  if(S.photos.insFgAuto!==false&&!sh.fgAutoDone&&!sh.fg&&!(sh.mask&&sh.mask.length)){sh.fgAutoDone=true;try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);let m=r.m;try{const o=await fgObjects(A,sh,25000);if(o&&o.n){m=m||new Uint8Array(A.W*A.H);for(let i=0;i<m.length;i++)if(o.m[i])m[i]=1;sh.fgFound=fgNames(o);toast(`Devant le projet : ${sh.fgFound}. Ils restent au premier plan (à corriger si besoin : « Plus d'outils », « Premier plan… »).`,7000)}}catch(e){}if(m)sh.fg=fgToURL(A,m)}catch(e){}}
+  if(S.photos.insFgAuto!==false&&!sh.fgAutoDone&&!sh.fg&&!(sh.mask&&sh.mask.length)){sh.fgAutoDone=true;try{const A=await fgAnalyse(sh);const r=fgAuto(A,sh);if(r.m)sh.fg=fgToURL(A,r.m)}catch(e){}}
+  if(S.photos.insFgAuto!==false&&!sh.fgObjDone){if(FGSEG.ready){sh.fgObjDone=true;try{const A=await fgAnalyse(sh);const o=await fgObjects(A,sh,8000);if(o&&o.n){const m=await fgFromURL(A,sh.fg);for(let i=0;i<m.length;i++)if(o.m[i])m[i]=1;sh.fg=fgToURL(A,m);sh.fgFound=fgNames(o);toast(`Devant le projet : ${sh.fgFound}. Ils restent au premier plan (à corriger si besoin : « Plus d'outils », « Premier plan… »).`,7000)}}catch(e){}}
+    else if(navigator.onLine!==false&&!(navigator.connection&&navigator.connection.saveData)&&!FGSEG.bg){FGSEG.bg=1;fgSegmenter().then(()=>{if(S.onsite){S.onsite.composedFor=null;S.onsite.composedFor2=null}return onsiteRefresh()}).then(()=>{try{fillInputs();renderAll()}catch(e){}}).catch(()=>{FGSEG.bg=0})}}
   const svgL=async o=>{const x=shotOverlay(sh,o);if(!x)return;const im2=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${sh.w}" height="${sh.h}" viewBox="0 0 ${sh.w} ${sh.h}">${x}</svg>`));
     if(o.layer!=='back'){g.drawImage(im2,0,0);return}
     try{const W=sh.w,H=sh.h;const ov=document.createElement('canvas');ov.width=W;ov.height=H;const ox=ov.getContext('2d',{willReadFrequently:true});ox.drawImage(im2,0,0);
@@ -6621,7 +6624,7 @@ $('#plPzIn').onclick=()=>pzZoom(0.6);$('#plPzOut').onclick=()=>pzZoom(1.6);$('#p
 $('#plSvg').addEventListener('wheel',e=>{if(!PL.sh)return;e.preventDefault();pzZoom(e.deltaY>0?1.2:0.83)},{passive:false});
 $$('[data-nudge]').forEach(b=>b.onclick=()=>{const sh=PL.sh;if(PL.selC==null)return;const px=cornerPix(sh);if(!px||!px.every(Boolean))return;const [dx,dy]=b.dataset.nudge.split(',').map(Number);const st=(PL.pfine?0.5:2)*phK(sh);
   const T=px.map(q=>q.slice());T[PL.selC]=[T[PL.selC][0]+dx*st,T[PL.selC][1]+dy*st];solveCorners(sh,T);plRender()});$('#plTBrush').onclick=()=>{PL.tool='brush';plRender()};$('#plTErase').onclick=()=>{PL.tool='erase';plRender()};
-$('#plTClear').onclick=()=>{if(PL.sh){PL.hist.push({t:'fg',prev:PL.sh.fg||null});PL.sh.mask=[];PL.sh.fg=null;PL.sh.del=[];PL.sh.fgAutoDone=true;plRender()}};$('#plTWand').onclick=()=>{PL.tool='wand';plRender()};$('#plTDel').onclick=()=>{PL.tool=PL.tool==='del'?'anchor':'del';plRender();if(PL.tool==='del')toast('Peignez ce qui doit disparaître de la photo. Les constructions marquées « à démolir » sont déjà effacées (zone rouge).',6000)};$('#plTAuto').onclick=()=>plFgAuto();$('#plTUndo').onclick=()=>plUndo();
+$('#plTClear').onclick=()=>{if(PL.sh){PL.hist.push({t:'fg',prev:PL.sh.fg||null});PL.sh.mask=[];PL.sh.fg=null;PL.sh.del=[];PL.sh.fgAutoDone=true;PL.sh.fgObjDone=true;plRender()}};$('#plTWand').onclick=()=>{PL.tool='wand';plRender()};$('#plTDel').onclick=()=>{PL.tool=PL.tool==='del'?'anchor':'del';plRender();if(PL.tool==='del')toast('Peignez ce qui doit disparaître de la photo. Les constructions marquées « à démolir » sont déjà effacées (zone rouge).',6000)};$('#plTAuto').onclick=()=>plFgAuto();$('#plTUndo').onclick=()=>plUndo();
 $('#plTVeg').onclick=()=>{PL.veg=PL.veg==null?'arbre':null;PL.vegA=null;plRender()};$$('[data-veg]').forEach(b=>b.onclick=()=>{PL.veg=b.dataset.veg===''?(mode()==='dp-arbres'?'abat':null):b.dataset.veg;PL.vegA=null;plRender()});
 $('#plSun').onchange=e=>{const sh=PL.sh;const sf=sunFor(sh);sh.sun={mode:e.target.value,az:Math.round(sf.az),el:Math.round(sf.el)};plRender()};
 $('#plSunAz').oninput=e=>{PL.sh.sun={...(PL.sh.sun||{}),mode:'manuel',az:+e.target.value};plRender()};$('#plSunEl').oninput=e=>{PL.sh.sun={...(PL.sh.sun||{}),mode:'manuel',el:+e.target.value};plRender()};
